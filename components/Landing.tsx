@@ -6,10 +6,13 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 import { HeroWordmark } from "@/components/HeroWordmark";
+import { HowItWorks } from "@/components/HowItWorks";
+import { PaintTin } from "@/components/PaintTin";
 import {
   CHAPTERS,
   INK,
   PALETTE,
+  TIN_PRICES,
   inkFor,
   mixHex,
   mixName,
@@ -26,6 +29,8 @@ export function Landing() {
   const rootRef = useRef<HTMLDivElement>(null);
   const loaderRef = useRef<HTMLDivElement>(null);
   const tagRef = useRef<HTMLParagraphElement>(null);
+  const clarityRef = useRef<HTMLParagraphElement>(null);
+  const navRef = useRef<HTMLElement>(null);
   const chaptersRef = useRef<HTMLElement>(null);
   const paletteRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -43,6 +48,9 @@ export function Landing() {
   const [mixB, setMixB] = useState<Swatch>(CHAPTERS[1]);
   const [mixT, setMixT] = useState(0.42);
   const [cursorOn, setCursorOn] = useState(false);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const [tinSize, setTinSize] = useState<"1L" | "2.5L">("1L");
+  const menuOpenRef = useRef(false);
 
   const mixed = mixHex(mixA.hex, mixB.hex, mixT);
   const mixedInk = inkFor(mixed);
@@ -119,6 +127,19 @@ export function Landing() {
         stagger: 0.018,
         ease: "power4.out",
         delay: 0.05,
+      });
+    }
+
+    if (clarityRef.current && !reduced) {
+      const split = new SplitText(clarityRef.current, { type: "chars,words" });
+      splits.push(split);
+      gsap.from(split.chars, {
+        yPercent: 110,
+        opacity: 0,
+        duration: 0.9,
+        stagger: 0.018,
+        ease: "power4.out",
+        delay: 0.28,
       });
     }
 
@@ -209,15 +230,30 @@ export function Landing() {
       }
     }
 
-    const onSection = () => {
-      const mid = window.innerHeight * 0.45;
+    const colourAt = (y: number) => {
       const fields = gsap.utils.toArray<HTMLElement>("[data-colour]");
       let colour = "#E25A2A";
       fields.forEach((el) => {
         const r = el.getBoundingClientRect();
-        if (r.top <= mid && r.bottom >= mid) colour = el.dataset.colour || colour;
+        if (r.top <= y && r.bottom >= y) colour = el.dataset.colour || colour;
       });
+      return colour;
+    };
+
+    let lastY = window.scrollY;
+    const onSection = () => {
+      const colour = colourAt(window.innerHeight * 0.45);
+      const navColour = colourAt(28);
       document.documentElement.style.setProperty("--cursor", colour);
+      document.documentElement.style.setProperty("--nav-ink", inkFor(navColour));
+
+      const nav = navRef.current;
+      const y = window.scrollY;
+      if (nav && !menuOpenRef.current) {
+        if (y > lastY + 6 && y > 90) nav.classList.add("is-hidden");
+        else if (y < lastY - 6) nav.classList.remove("is-hidden");
+      }
+      lastY = y;
     };
     window.addEventListener("scroll", onSection, { passive: true });
     onSection();
@@ -226,7 +262,17 @@ export function Landing() {
 
     return () => {
       splits.forEach((s) => s.revert());
-      ScrollTrigger.getAll().forEach((t) => t.kill());
+      ScrollTrigger.getAll().forEach((trigger) => {
+        const el = trigger.trigger;
+        if (!(el instanceof Element)) return;
+        if (
+          el.closest(".chapters") ||
+          el.closest(".palette") ||
+          el.closest(".finale")
+        ) {
+          trigger.kill();
+        }
+      });
       window.removeEventListener("scroll", onSection);
       if (ticker) gsap.ticker.remove(ticker);
       lenis?.destroy();
@@ -372,7 +418,16 @@ export function Landing() {
   };
 
   const scrollTo = (id: string) => {
+    setMenuOpen(false);
+    menuOpenRef.current = false;
     document.getElementById(id)?.scrollIntoView({ behavior: reduced ? "auto" : "smooth" });
+  };
+
+  const toggleMenu = () => {
+    setMenuOpen((open) => {
+      menuOpenRef.current = !open;
+      return !open;
+    });
   };
 
   return (
@@ -390,22 +445,77 @@ export function Landing() {
       )}
       {cursorOn && <div ref={cursorRef} className="cursor" />}
 
-      <header className="nav">
-        <a href="#top">Tincture</a>
+      <header ref={navRef} className={`nav${menuOpen ? " is-open" : ""}`}>
+        <a href="#top" onClick={() => scrollTo("top")}>
+          Tincture
+        </a>
         <nav className="nav-links" aria-label="Primary">
-          <a href="#colours">Colours</a>
-          <a href="#palette">Palette</a>
-          <a href="#mix">Mix</a>
+          <a href="#colours" onClick={(e) => { e.preventDefault(); scrollTo("colours"); }}>
+            Colours
+          </a>
+          <a href="#mix" onClick={(e) => { e.preventDefault(); scrollTo("mix"); }}>
+            Mix
+          </a>
+          <a href="#shop" onClick={(e) => { e.preventDefault(); scrollTo("shop"); }}>
+            Shop
+          </a>
+          <a
+            className="nav-order"
+            href="#shop"
+            onClick={(e) => {
+              e.preventDefault();
+              scrollTo("shop");
+            }}
+          >
+            Order samples
+          </a>
         </nav>
+        <button
+          type="button"
+          className="nav-menu"
+          aria-expanded={menuOpen}
+          aria-controls="mobile-menu"
+          onClick={toggleMenu}
+        >
+          {menuOpen ? "Close" : "Menu"}
+        </button>
+        {menuOpen && (
+          <nav id="mobile-menu" className="nav-drawer" aria-label="Mobile">
+            <a href="#colours" onClick={(e) => { e.preventDefault(); scrollTo("colours"); }}>
+              Colours
+            </a>
+            <a href="#mix" onClick={(e) => { e.preventDefault(); scrollTo("mix"); }}>
+              Mix
+            </a>
+            <a href="#shop" onClick={(e) => { e.preventDefault(); scrollTo("shop"); }}>
+              Shop
+            </a>
+            <a
+              className="nav-order"
+              href="#shop"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo("shop");
+              }}
+            >
+              Order samples
+            </a>
+          </nav>
+        )}
       </header>
 
       <main id="top">
         <section className="hero" data-colour="#E25A2A">
           <HeroWordmark active={ready} />
           <div className="hero-copy">
-            <p ref={tagRef} className="hero-tag">
-              Colour, poured slowly.
-            </p>
+            <div className="hero-lead">
+              <p ref={tagRef} className="hero-tag">
+                Colour, poured slowly.
+              </p>
+              <p ref={clarityRef} className="hero-clarity">
+                Small-batch interior paint, mixed to order.
+              </p>
+            </div>
             <p className="hero-note">
               Five named colours. Mixed by hand. Each one belongs to an hour of the day.
             </p>
@@ -436,6 +546,38 @@ export function Landing() {
                   <p className="chapter-hex">{chapter.hex}</p>
                 </div>
               </article>
+            ))}
+          </div>
+        </section>
+
+        <section id="shop" className="shop" data-colour="#101214">
+          <div className="shop-head">
+            <h2 className="shop-title">Tins, mixed to order.</h2>
+            <div className="shop-size" role="group" aria-label="Tin size">
+              <button
+                type="button"
+                aria-pressed={tinSize === "1L"}
+                onClick={() => setTinSize("1L")}
+              >
+                1L
+              </button>
+              <button
+                type="button"
+                aria-pressed={tinSize === "2.5L"}
+                onClick={() => setTinSize("2.5L")}
+              >
+                2.5L
+              </button>
+            </div>
+          </div>
+          <div className="tin-row">
+            {CHAPTERS.map((chapter) => (
+              <PaintTin
+                key={chapter.id}
+                swatch={chapter}
+                size={tinSize}
+                price={TIN_PRICES[tinSize]}
+              />
             ))}
           </div>
         </section>
@@ -479,6 +621,17 @@ export function Landing() {
               </span>
               <span>{mixed}</span>
             </div>
+            <a
+              className="mix-order"
+              href="#shop"
+              onPointerDown={(e) => e.stopPropagation()}
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo("shop");
+              }}
+            >
+              Order this colour
+            </a>
           </div>
           <div className="mix-controls">
             <div className="mix-picks" role="group" aria-label="Choose two colours">
@@ -518,6 +671,8 @@ export function Landing() {
           </div>
         </section>
 
+        <HowItWorks />
+
         <section className="finale" data-colour="#E25A2A">
           <svg className="brush" viewBox="0 0 1200 420" aria-hidden="true">
             <path
@@ -530,9 +685,9 @@ export function Landing() {
             ref={ctaRef}
             type="button"
             className="finale-cta"
-            onClick={() => scrollTo("mix")}
+            onClick={() => scrollTo("shop")}
           >
-            Mix a tin
+            Order samples
           </button>
         </section>
       </main>

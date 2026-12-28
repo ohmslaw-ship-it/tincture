@@ -126,6 +126,11 @@ export const PALETTE: Swatch[] = [
 export const INK = "#101214";
 export const PAPER = "#F2F1EE";
 
+export const TIN_PRICES = {
+  "1L": "₹1,850",
+  "2.5L": "₹3,950",
+} as const;
+
 export function hexToRgb(hex: string): [number, number, number] {
   const n = hex.replace("#", "");
   return [

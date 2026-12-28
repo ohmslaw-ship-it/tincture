@@ -107,15 +107,23 @@ canvas {
   z-index: 40;
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   padding: 1.15rem var(--pad);
-  mix-blend-mode: difference;
-  color: #fff;
+  color: var(--nav-ink, #f2f1ee);
   pointer-events: none;
+  transform: translateY(0);
+  transition:
+    transform 0.55s var(--ease-out),
+    color 0.35s var(--ease-out);
+}
+
+.nav.is-hidden {
+  transform: translateY(-110%);
 }
 
 .nav a,
-.nav span {
+.nav span,
+.nav button {
   pointer-events: auto;
   font-size: 0.78rem;
   letter-spacing: 0.16em;
@@ -124,7 +132,26 @@ canvas {
 
 .nav-links {
   display: flex;
+  align-items: center;
   gap: 1.4rem;
+}
+
+.nav-order {
+  border: 1px solid currentColor;
+  padding: 0.55rem 0.85rem;
+}
+
+.nav-menu {
+  display: none;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 0;
+  cursor: pointer;
+}
+
+.nav-drawer {
+  display: none;
 }
 
 /* Loader */
@@ -228,8 +255,22 @@ canvas {
   color: #c9c4bb;
 }
 
+.hero-lead {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.hero-clarity {
+  margin: 0;
+  max-width: 28ch;
+  font-size: clamp(0.98rem, 1.2vw, 1.2rem);
+  color: #d8d3ca;
+}
+
 .hero-tag .char,
-.hero-tag .word {
+.hero-tag .word,
+.hero-clarity .char,
+.hero-clarity .word {
   display: inline-block;
 }
 
@@ -299,6 +340,115 @@ canvas {
   position: relative;
   min-height: 100svh;
   clip-path: none;
+}
+
+/* Shop */
+.shop {
+  background: var(--ink);
+  color: var(--paper);
+  padding: clamp(5.5rem, 12vh, 8.5rem) var(--pad) clamp(5rem, 10vh, 7.5rem);
+}
+
+.shop-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 1.5rem;
+  margin-bottom: clamp(2.8rem, 7vh, 5rem);
+}
+
+.shop-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 6vw, 5.4rem);
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+
+.shop-size {
+  display: flex;
+  gap: 1.2rem;
+}
+
+.shop-size button {
+  border: 0;
+  background: transparent;
+  color: #b7b2a8;
+  padding: 0;
+  cursor: pointer;
+  letter-spacing: 0.08em;
+}
+
+.shop-size button[aria-pressed="true"] {
+  color: var(--paper);
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+.tin-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: clamp(1.2rem, 2.4vw, 2.6rem);
+}
+
+.tin {
+  display: grid;
+  justify-items: start;
+  gap: 0.7rem;
+}
+
+.tin-svg {
+  width: min(100%, 13.5rem);
+  overflow: visible;
+}
+
+.tin-body {
+  transform-origin: 90px 198px;
+  transform-box: fill-box;
+  transition: transform 0.55s var(--ease-out);
+}
+
+.tin:hover .tin-body,
+.tin:focus-within .tin-body {
+  transform: rotate(-7deg);
+}
+
+.tin-wave {
+  transform-origin: 90px 54px;
+  transition: transform 0.55s var(--ease-out);
+}
+
+.tin:hover .tin-wave,
+.tin:focus-within .tin-wave {
+  animation: slosh 1.15s var(--ease-out) infinite;
+}
+
+@keyframes slosh {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  50% {
+    transform: translateX(5px);
+  }
+}
+
+.tin-name {
+  margin: 0.4rem 0 0;
+  font-family: var(--display);
+  font-size: clamp(1.35rem, 1.7vw, 1.85rem);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.tin-meta {
+  margin: 0;
+  display: flex;
+  gap: 1rem;
+  color: #c9c4bb;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  font-size: 0.88rem;
 }
 
 /* Palette */
@@ -425,6 +575,17 @@ canvas {
   letter-spacing: 0.08em;
 }
 
+.mix-order {
+  display: inline-flex;
+  margin-top: 1.6rem;
+  padding: 0.85rem 1.2rem;
+  border: 1px solid currentColor;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  width: fit-content;
+}
+
 .mix-controls {
   display: grid;
   gap: 1.4rem;
@@ -492,6 +653,70 @@ canvas {
   border-radius: 50%;
   background: var(--paper);
   border: 0;
+}
+
+/* How it works */
+.how {
+  background: var(--ink);
+  color: var(--paper);
+  padding: clamp(5.5rem, 12vh, 8.5rem) var(--pad) clamp(5rem, 10vh, 7.5rem);
+}
+
+.how-title {
+  margin: 0 0 clamp(2.8rem, 7vh, 5rem);
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 6vw, 5.4rem);
+  letter-spacing: -0.035em;
+  line-height: 0.9;
+}
+
+.how-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: clamp(3.5rem, 9vh, 6.5rem);
+}
+
+.how-step {
+  display: grid;
+  grid-template-columns: minmax(0, 1.4fr) minmax(12rem, 0.6fr);
+  gap: clamp(1.5rem, 4vw, 4rem);
+  align-items: center;
+}
+
+.how-stage {
+  min-height: clamp(12rem, 28vh, 18rem);
+  position: relative;
+  overflow: hidden;
+}
+
+.how-wall,
+.how-wipe {
+  position: absolute;
+  inset: 0;
+}
+
+.how-wall {
+  background: #1a1c1e;
+}
+
+.how-wipe {
+  clip-path: inset(0 100% 0 0);
+}
+
+.how-pour svg,
+.how-paint svg {
+  width: min(100%, 22rem);
+  height: auto;
+}
+
+.how-label {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 3.4vw, 3.2rem);
+  letter-spacing: -0.03em;
+  line-height: 0.95;
 }
 
 /* Finale */
@@ -606,13 +831,23 @@ canvas {
 
   .palette-title,
   .mix-name,
-  .finale-title {
+  .finale-title,
+  .shop-title,
+  .how-title {
     font-size: clamp(5rem, 6vw, 9.5rem);
   }
 
   .swatch {
     width: 18.5rem;
     height: 36rem;
+  }
+
+  .tin-svg {
+    width: min(100%, 16.5rem);
+  }
+
+  .hero-clarity {
+    font-size: 1.35rem;
   }
 }
 
@@ -621,12 +856,40 @@ canvas {
     display: none;
   }
 
+  .nav-menu {
+    display: inline-flex;
+  }
+
+  .nav-drawer {
+    display: grid;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    gap: 1.1rem;
+    padding: 1.2rem var(--pad) 1.6rem;
+    background: var(--ink);
+    color: var(--paper);
+    pointer-events: auto;
+  }
+
   .hero-copy,
   .chapter-copy,
   .palette-head,
+  .shop-head,
   .footer {
     flex-direction: column;
     align-items: start;
+  }
+
+  .tin-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2rem 1.2rem;
+  }
+
+  .how-step {
+    grid-template-columns: 1fr;
+    gap: 1rem;
   }
 
   .hero-tag {
@@ -675,5 +938,17 @@ canvas {
 
   .chapter {
     clip-path: none;
+  }
+
+  .tin:hover .tin-body,
+  .tin:focus-within .tin-body,
+  .tin:hover .tin-wave,
+  .tin:focus-within .tin-wave {
+    transform: none;
+    animation: none;
+  }
+
+  .nav {
+    transition: none;
   }
 }
