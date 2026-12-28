@@ -354,7 +354,7 @@ canvas {
   justify-content: space-between;
   align-items: end;
   gap: 1.5rem;
-  margin-bottom: clamp(2.8rem, 7vh, 5rem);
+  margin-bottom: clamp(3.4rem, 8vh, 6rem);
 }
 
 .shop-title {
@@ -388,55 +388,81 @@ canvas {
 .tin-row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(1.2rem, 2.4vw, 2.6rem);
+  gap: clamp(2rem, 3.2vw, 3.6rem);
+  align-items: end;
 }
 
 .tin {
   display: grid;
-  justify-items: start;
-  gap: 0.7rem;
+  justify-items: center;
+  gap: 1.15rem;
+}
+
+.tin-figure {
+  width: 100%;
+  transform-origin: 50% 88%;
+  transition: transform 720ms cubic-bezier(0.16, 1.22, 0.3, 1);
+}
+
+.tin:hover .tin-figure,
+.tin:focus-within .tin-figure {
+  transform: rotate(-3.2deg);
 }
 
 .tin-svg {
-  width: min(100%, 13.5rem);
+  width: 100%;
+  height: auto;
   overflow: visible;
 }
 
-.tin-body {
-  transform-origin: 90px 198px;
-  transform-box: fill-box;
-  transition: transform 0.55s var(--ease-out);
+.tin-slosh {
+  transition: transform 760ms cubic-bezier(0.16, 1.18, 0.32, 1);
 }
 
-.tin:hover .tin-body,
-.tin:focus-within .tin-body {
-  transform: rotate(-7deg);
+.tin:hover .tin-slosh,
+.tin:focus-within .tin-slosh {
+  transform: translate(7px, 3px);
 }
 
-.tin-wave {
-  transform-origin: 90px 54px;
-  transition: transform 0.55s var(--ease-out);
+.tin-sheen {
+  transition: transform 700ms cubic-bezier(0.16, 1.15, 0.32, 1);
 }
 
-.tin:hover .tin-wave,
-.tin:focus-within .tin-wave {
-  animation: slosh 1.15s var(--ease-out) infinite;
+.tin:hover .tin-sheen,
+.tin:focus-within .tin-sheen {
+  transform: translateX(-14px);
 }
 
-@keyframes slosh {
-  0%,
-  100% {
-    transform: translateX(0);
-  }
-  50% {
-    transform: translateX(5px);
-  }
+.tin-word {
+  font-family: var(--display), "Times New Roman", serif;
+  font-size: 13px;
+  letter-spacing: 0.2em;
+  fill: #1a1c1e;
+}
+
+.tin-label-name {
+  font-family: var(--display), "Times New Roman", serif;
+  letter-spacing: -0.03em;
+  fill: #1a1c1e;
+}
+
+.tin-batch {
+  font-family: var(--sans), "Helvetica Neue", sans-serif;
+  font-size: 11px;
+  letter-spacing: 0.14em;
+  fill: #3a3d40;
+}
+
+.tin-copy {
+  width: 100%;
+  display: grid;
+  gap: 0.4rem;
 }
 
 .tin-name {
-  margin: 0.4rem 0 0;
+  margin: 0;
   font-family: var(--display);
-  font-size: clamp(1.35rem, 1.7vw, 1.85rem);
+  font-size: clamp(1.45rem, 1.6vw, 1.9rem);
   letter-spacing: -0.03em;
   line-height: 0.95;
 }
@@ -444,11 +470,11 @@ canvas {
 .tin-meta {
   margin: 0;
   display: flex;
-  gap: 1rem;
+  gap: 1.1rem;
   color: #c9c4bb;
   font-variant-numeric: tabular-nums;
-  letter-spacing: 0.06em;
-  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  font-size: 0.92rem;
 }
 
 /* Palette */
@@ -842,8 +868,16 @@ canvas {
     height: 36rem;
   }
 
-  .tin-svg {
-    width: min(100%, 16.5rem);
+  .tin-row {
+    gap: 4rem;
+  }
+
+  .tin-name {
+    font-size: 2.15rem;
+  }
+
+  .tin-meta {
+    font-size: 1.05rem;
   }
 
   .hero-clarity {
@@ -884,7 +918,7 @@ canvas {
 
   .tin-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2rem 1.2rem;
+    gap: 2.6rem 1.6rem;
   }
 
   .how-step {
@@ -940,12 +974,13 @@ canvas {
     clip-path: none;
   }
 
-  .tin:hover .tin-body,
-  .tin:focus-within .tin-body,
-  .tin:hover .tin-wave,
-  .tin:focus-within .tin-wave {
+  .tin:hover .tin-figure,
+  .tin:focus-within .tin-figure,
+  .tin:hover .tin-slosh,
+  .tin:focus-within .tin-slosh,
+  .tin:hover .tin-sheen,
+  .tin:focus-within .tin-sheen {
     transform: none;
-    animation: none;
   }
 
   .nav {
