@@ -156,10 +156,12 @@ export function Landing() {
       gsap.set(heroCopy, { opacity: copyP, y: (1 - copyP) * 18 });
 
       const docked = progress > 0.94;
+      const handoff = gsap.utils.clamp(0, 1, (progress - 0.88) / 0.1);
       heroDocked = docked;
       navRef.current?.classList.toggle("is-away", progress < 0.12);
-      navLogo.classList.toggle("is-docking", !docked);
-      heroWord.style.opacity = docked ? "0" : "1";
+      navLogo.classList.toggle("is-docking", handoff <= 0);
+      navLogo.style.opacity = handoff <= 0 ? "" : String(handoff);
+      heroWord.style.opacity = String(1 - handoff);
       if (progress < 0.12) navRef.current?.classList.remove("is-hidden");
     };
 
@@ -189,7 +191,7 @@ export function Landing() {
           start: "top top",
           end: () => `+=${window.innerHeight * 1.1}`,
           pin: true,
-          scrub: 0.65,
+          scrub: 0.8,
           anticipatePin: 1,
           invalidateOnRefresh: true,
           onRefresh: (self) => {
@@ -496,16 +498,16 @@ export function Landing() {
   useEffect(() => {
     const btn = ctaRef.current;
     if (!btn || reduced || touch) return;
-    const xTo = gsap.quickTo(btn, "x", { duration: 0.35, ease: "power3.out" });
-    const yTo = gsap.quickTo(btn, "y", { duration: 0.35, ease: "power3.out" });
+    const xTo = gsap.quickTo(btn, "x", { duration: 0.45, ease: "power3.out" });
+    const yTo = gsap.quickTo(btn, "y", { duration: 0.45, ease: "power3.out" });
     const move = (e: PointerEvent) => {
       const r = btn.getBoundingClientRect();
       const dx = e.clientX - (r.left + r.width / 2);
       const dy = e.clientY - (r.top + r.height / 2);
       const dist = Math.hypot(dx, dy);
-      if (dist < 140) {
-        xTo(dx * 0.28);
-        yTo(dy * 0.28);
+      if (dist < 108) {
+        xTo(dx * 0.14);
+        yTo(dy * 0.14);
       } else {
         xTo(0);
         yTo(0);

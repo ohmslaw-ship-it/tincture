@@ -7,17 +7,27 @@ const display = Instrument_Serif({
   weight: "400",
   style: ["normal", "italic"],
   variable: "--font-display",
+  preload: true,
+  display: "swap",
 });
 
 const sans = Geist({
   subsets: ["latin"],
   variable: "--font-sans",
+  preload: true,
+  display: "swap",
 });
 
 export const metadata: Metadata = {
-  title: "Tincture — Colour, poured slowly.",
+  title: "Tincture — Small-batch fragrance",
   description:
-    "A small-batch fragrance house. Five eaux de parfum, steeped for months.",
+    "Small-batch fragrance, steeped for months. Five eaux de parfum, bottled by hand.",
+  openGraph: {
+    title: "Tincture — Small-batch fragrance",
+    description:
+      "Small-batch fragrance, steeped for months. Five eaux de parfum, bottled by hand.",
+    images: [{ url: "/og.jpg", width: 1200, height: 630 }],
+  },
 };
 
 export default function RootLayout({

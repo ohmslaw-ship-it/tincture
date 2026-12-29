@@ -50,7 +50,7 @@ body {
 
 :focus-visible {
   outline: 2px solid currentColor;
-  outline-offset: 4px;
+  outline-offset: 3px;
 }
 
 a {
@@ -134,6 +134,31 @@ canvas {
   display: flex;
   align-items: center;
   gap: 1.4rem;
+}
+
+.nav-links a,
+.hero-cta,
+.mix-order,
+.finale-cta,
+.shop-size button {
+  background-image: linear-gradient(currentColor, currentColor);
+  background-position: 0 100%;
+  background-repeat: no-repeat;
+  background-size: 0 1px;
+  transition: background-size 0.45s var(--ease-out), color 0.35s var(--ease-out);
+}
+
+.nav-links a:hover,
+.nav-links a:focus-visible,
+.hero-cta:hover,
+.hero-cta:focus-visible,
+.mix-order:hover,
+.mix-order:focus-visible,
+.finale-cta:hover,
+.finale-cta:focus-visible,
+.shop-size button:hover,
+.shop-size button:focus-visible {
+  background-size: 100% 1px;
 }
 
 .nav-order {
@@ -232,6 +257,7 @@ canvas {
   top: 50%;
   z-index: 3;
   margin: 0;
+  min-height: clamp(4.6rem, 15.5vw, 13.5rem);
   line-height: 0.78;
   translate: 0 -50%;
   transform-origin: 0 0;
@@ -261,8 +287,8 @@ canvas {
   font-family: var(--display);
   font-style: italic;
   font-size: clamp(2rem, 4.4vw, 4.2rem);
-  line-height: 0.95;
-  letter-spacing: -0.03em;
+  line-height: 0.98;
+  letter-spacing: -0.024em;
 }
 
 .hero-clarity {
@@ -378,8 +404,8 @@ canvas {
   margin: 0;
   font-family: var(--display);
   font-size: clamp(3.4rem, 11vw, 9.5rem);
-  line-height: 0.86;
-  letter-spacing: -0.04em;
+  line-height: 0.88;
+  letter-spacing: -0.036em;
   max-width: 12ch;
 }
 
@@ -714,7 +740,11 @@ canvas {
   width: 100%;
   height: 2px;
   background: #3a3d40;
-  outline: none;
+}
+
+.mix-slider:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 6px;
 }
 
 .mix-slider::-webkit-slider-thumb {
@@ -876,6 +906,21 @@ canvas {
 
   .hero-tag {
     font-size: clamp(3.4rem, 3.6vw, 5.4rem);
+  }
+
+  .hero-copy {
+    width: min(34vw, 32rem);
+    max-width: 42%;
+  }
+
+  .chapter {
+    padding-bottom: 4.6rem;
+  }
+
+  .palette-pin,
+  .shop,
+  .how {
+    padding-top: clamp(6.5rem, 11vh, 8rem);
   }
 
   .chapter-name {
