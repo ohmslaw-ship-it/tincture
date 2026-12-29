@@ -14,15 +14,15 @@ Next.js App Router with TypeScript, as specified in the brief. GSAP (ScrollTrigg
 
 Primary: design directors, hiring managers, and peers reviewing Om's UI/UX portfolio. They arrive to judge visual and motion craft on a single landing page.
 
-Secondary: the fictional brand's visitor, who should feel the paint colours and want to "find their colour."
+Secondary: the fictional brand's visitor, who should understand the five scents and how to order.
 
 ## Product Purpose
 
-A showcase landing page for the fictional premium paint brand **Tincture**. Success is a jaw-dropping, editorial colour-and-type experience that demonstrates animation, scroll choreography, and restraint. Landing page only; no other routes.
+A showcase landing page for the fictional fragrance house **Tincture**. Success is a clear, editorial scent experience that keeps the existing motion craft. Landing page only; no other routes.
 
 ## Positioning
 
-The page is colour. There are no photographs, no 3D, and no stock imagery. Drama comes from full-bleed colour fields, giant editorial type, and scroll transitions that feel like paint being rolled, poured, and mixed.
+Tincture is a small-batch fragrance house. A tincture is a real perfumery technique. The page still uses full-bleed scent colour, giant type, and roller, pour, and brush motion, now with bottle and ingredient photography.
 
 ## Operating Context
 

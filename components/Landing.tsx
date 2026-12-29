@@ -1,23 +1,24 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 import { HeroWordmark } from "@/components/HeroWordmark";
 import { HowItWorks } from "@/components/HowItWorks";
-import { PaintTin } from "@/components/PaintTin";
 import {
-  CHAPTERS,
+  BOTTLE_PRICES,
+  HERO_IMAGE,
   INK,
-  PALETTE,
-  TIN_PRICES,
+  SCENTS,
+  blendName,
+  blendNotes,
   inkFor,
   mixHex,
-  mixName,
   rollerClip,
-  type Swatch,
+  type Scent,
 } from "@/lib/colours";
 import { isCoarsePointer, isNarrow, prefersReducedMotion } from "@/lib/motion";
 
@@ -44,17 +45,18 @@ export function Landing() {
   const [showLoader, setShowLoader] = useState(true);
   const [reduced, setReduced] = useState(false);
   const [touch, setTouch] = useState(false);
-  const [mixA, setMixA] = useState<Swatch>(CHAPTERS[0]);
-  const [mixB, setMixB] = useState<Swatch>(CHAPTERS[1]);
-  const [mixT, setMixT] = useState(0.42);
+  const [mixA, setMixA] = useState<Scent>(SCENTS[0]);
+  const [mixB, setMixB] = useState<Scent>(SCENTS[1]);
+  const [mixT, setMixT] = useState(0.5);
   const [cursorOn, setCursorOn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [tinSize, setTinSize] = useState<"1L" | "2.5L">("1L");
+  const [bottleSize, setBottleSize] = useState<"50ml" | "100ml">("50ml");
   const menuOpenRef = useRef(false);
 
   const mixed = mixHex(mixA.hex, mixB.hex, mixT);
   const mixedInk = inkFor(mixed);
-  const mixedName = mixName(mixA, mixB, mixT);
+  const mixedName = blendName(mixA, mixB, mixT);
+  const notes = blendNotes(mixA, mixB);
 
   useEffect(() => {
     const motionOff = prefersReducedMotion();
@@ -150,12 +152,24 @@ export function Landing() {
         chapters.classList.add("is-static");
         chapterEls.forEach((el) => {
           el.style.clipPath = "none";
+          const bottle = el.querySelector<HTMLElement>(".chapter-bottle");
+          if (bottle) bottle.style.clipPath = "none";
         });
       } else {
         chapterEls.forEach((el, i) => {
           if (i === 0) el.style.clipPath = "none";
           else el.style.clipPath = rollerClip(0);
+          const bottle = el.querySelector<HTMLElement>(".chapter-bottle");
+          if (bottle && i > 0) bottle.style.clipPath = rollerClip(0);
         });
+        const firstBottle = chapterEls[0]?.querySelector<HTMLElement>(".chapter-bottle");
+        if (firstBottle) {
+          gsap.fromTo(
+            firstBottle,
+            { scale: 1.08, y: 28 },
+            { scale: 1, y: 0, duration: 1.1, ease: "power4.out", delay: 0.15 },
+          );
+        }
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: chapters,
@@ -169,12 +183,19 @@ export function Landing() {
         chapterEls.forEach((el, i) => {
           if (i === 0) return;
           const state = { p: 0 };
+          const bottle = el.querySelector<HTMLElement>(".chapter-bottle");
           tl.to(state, {
             p: 1,
             duration: 1,
             ease: "none",
             onUpdate: () => {
               el.style.clipPath = rollerClip(state.p);
+              if (bottle) {
+                bottle.style.clipPath = rollerClip(Math.min(1, state.p * 1.08));
+                const scale = 1.08 - state.p * 0.08;
+                const y = (1 - state.p) * 36;
+                bottle.style.transform = `translate3d(0, ${y}px, 0) scale(${scale})`;
+              }
             },
           });
           const name = el.querySelector(".chapter-name");
@@ -232,7 +253,7 @@ export function Landing() {
 
     const colourAt = (y: number) => {
       const fields = gsap.utils.toArray<HTMLElement>("[data-colour]");
-      let colour = "#E25A2A";
+      let colour = "#E0562B";
       fields.forEach((el) => {
         const r = el.getBoundingClientRect();
         if (r.top <= y && r.bottom >= y) colour = el.dataset.colour || colour;
@@ -432,8 +453,8 @@ export function Landing() {
 
   return (
     <div ref={rootRef} className="site">
-      <a className="skip" href="#mix">
-        Skip to the mix
+      <a className="skip" href="#blend">
+        Skip to the blend
       </a>
       {showLoader && (
         <div ref={loaderRef} className="loader" aria-hidden="true">
@@ -446,28 +467,34 @@ export function Landing() {
       {cursorOn && <div ref={cursorRef} className="cursor" />}
 
       <header ref={navRef} className={`nav${menuOpen ? " is-open" : ""}`}>
-        <a href="#top" onClick={() => scrollTo("top")}>
+        <a
+          href="#top"
+          onClick={(e) => {
+            e.preventDefault();
+            scrollTo("top");
+          }}
+        >
           Tincture
         </a>
         <nav className="nav-links" aria-label="Primary">
-          <a href="#colours" onClick={(e) => { e.preventDefault(); scrollTo("colours"); }}>
-            Colours
+          <a href="#scents" onClick={(e) => { e.preventDefault(); scrollTo("scents"); }}>
+            Scents
           </a>
-          <a href="#mix" onClick={(e) => { e.preventDefault(); scrollTo("mix"); }}>
-            Mix
+          <a href="#blend" onClick={(e) => { e.preventDefault(); scrollTo("blend"); }}>
+            Blend
           </a>
           <a href="#shop" onClick={(e) => { e.preventDefault(); scrollTo("shop"); }}>
             Shop
           </a>
           <a
             className="nav-order"
-            href="#shop"
+            href="#discovery"
             onClick={(e) => {
               e.preventDefault();
-              scrollTo("shop");
+              scrollTo("discovery");
             }}
           >
-            Order samples
+            Discovery set
           </a>
         </nav>
         <button
@@ -481,31 +508,42 @@ export function Landing() {
         </button>
         {menuOpen && (
           <nav id="mobile-menu" className="nav-drawer" aria-label="Mobile">
-            <a href="#colours" onClick={(e) => { e.preventDefault(); scrollTo("colours"); }}>
-              Colours
+            <a href="#scents" onClick={(e) => { e.preventDefault(); scrollTo("scents"); }}>
+              Scents
             </a>
-            <a href="#mix" onClick={(e) => { e.preventDefault(); scrollTo("mix"); }}>
-              Mix
+            <a href="#blend" onClick={(e) => { e.preventDefault(); scrollTo("blend"); }}>
+              Blend
             </a>
             <a href="#shop" onClick={(e) => { e.preventDefault(); scrollTo("shop"); }}>
               Shop
             </a>
             <a
               className="nav-order"
-              href="#shop"
+              href="#discovery"
               onClick={(e) => {
                 e.preventDefault();
-                scrollTo("shop");
+                scrollTo("discovery");
               }}
             >
-              Order samples
+              Discovery set
             </a>
           </nav>
         )}
       </header>
 
       <main id="top">
-        <section className="hero" data-colour="#E25A2A">
+        <section className="hero" data-colour="#2A2624">
+          <div className="hero-photo">
+            <Image
+              src={HERO_IMAGE.src}
+              alt="Five Tincture bottles in a row"
+              fill
+              priority
+              sizes="100vw"
+              placeholder="blur"
+              blurDataURL={HERO_IMAGE.blur}
+            />
+          </div>
           <HeroWordmark active={ready} />
           <div className="hero-copy">
             <div className="hero-lead">
@@ -513,111 +551,109 @@ export function Landing() {
                 Colour, poured slowly.
               </p>
               <p ref={clarityRef} className="hero-clarity">
-                Small-batch interior paint, mixed to order.
+                Small-batch fragrance, steeped for months.
               </p>
             </div>
             <p className="hero-note">
-              Five named colours. Mixed by hand. Each one belongs to an hour of the day.
+              Five eaux de parfum. Steeped, then bottled by hand.
             </p>
           </div>
         </section>
 
         <section
-          id="colours"
+          id="scents"
           ref={chaptersRef}
           className="chapters"
-          aria-label="Colour chapters"
+          aria-label="Scent chapters"
         >
           <div className="chapters-stage">
-            {CHAPTERS.map((chapter) => (
+            {SCENTS.map((scent) => (
               <article
-                key={chapter.id}
+                key={scent.id}
                 className="chapter"
-                data-colour={chapter.hex}
-                style={{ background: chapter.hex, color: chapter.ink }}
+                data-colour={scent.hex}
+                style={{ background: scent.hex, color: scent.ink }}
               >
-                <h2 className="chapter-name">{chapter.name}</h2>
-                <div className="chapter-copy">
-                  <p className="chapter-lines">
-                    {chapter.lineA}
-                    <br />
-                    {chapter.lineB}
-                  </p>
-                  <p className="chapter-hex">{chapter.hex}</p>
+                <div className="chapter-main">
+                  <h2 className="chapter-name">{scent.name}</h2>
+                  <div className="chapter-copy">
+                    <p className="chapter-lines">
+                      {scent.lineA}
+                      <br />
+                      {scent.lineB}
+                    </p>
+                    <div className="chapter-notes">
+                      <p>Top — {scent.top}</p>
+                      <p>Heart — {scent.heart}</p>
+                      <p>Base — {scent.base}</p>
+                    </div>
+                  </div>
+                </div>
+                <div className="chapter-bottle">
+                  <Image
+                    src={scent.image}
+                    alt={`${scent.name} eau de parfum`}
+                    fill
+                    sizes="(min-width: 2200px) 28vw, (max-width: 820px) 70vw, 32vw"
+                    placeholder="blur"
+                    blurDataURL={scent.blur}
+                  />
                 </div>
               </article>
             ))}
           </div>
         </section>
 
-        <section id="shop" className="shop" data-colour="#101214">
-          <div className="shop-head">
-            <h2 className="shop-title">Tins, mixed to order.</h2>
-            <div className="shop-size" role="group" aria-label="Tin size">
-              <button
-                type="button"
-                aria-pressed={tinSize === "1L"}
-                onClick={() => setTinSize("1L")}
-              >
-                1L
-              </button>
-              <button
-                type="button"
-                aria-pressed={tinSize === "2.5L"}
-                onClick={() => setTinSize("2.5L")}
-              >
-                2.5L
-              </button>
-            </div>
-          </div>
-          <div className="tin-row">
-            {CHAPTERS.map((chapter) => (
-              <PaintTin
-                key={chapter.id}
-                swatch={chapter}
-                size={tinSize}
-                price={TIN_PRICES[tinSize]}
-              />
-            ))}
-          </div>
-        </section>
-
-        <section id="palette" ref={paletteRef} className="palette" data-colour="#E25A2A">
+        <section id="collection" ref={paletteRef} className="palette" data-colour="#101214">
           <div className="palette-pin">
             <div className="palette-head">
-              <h2 className="palette-title">The open tin.</h2>
-              <p className="palette-hint">Drag the strip. Rest on a colour.</p>
+              <h2 className="palette-title">The collection</h2>
+              <p className="palette-hint">Drag the strip. Rest on a scent.</p>
             </div>
             <div ref={trackRef} className="palette-track">
-              {PALETTE.map((swatch) => (
+              {SCENTS.map((scent) => (
                 <button
-                  key={swatch.id}
+                  key={scent.id}
                   type="button"
                   className="swatch"
-                  style={{ background: swatch.hex, color: swatch.ink }}
-                  onMouseEnter={() => tintPage(swatch.hex)}
+                  style={{ background: scent.hex, color: scent.ink }}
+                  onMouseEnter={() => tintPage(scent.hex)}
                   onMouseLeave={() => tintPage(null)}
-                  onFocus={() => tintPage(swatch.hex)}
+                  onFocus={() => tintPage(scent.hex)}
                   onBlur={() => tintPage(null)}
                 >
-                  <span className="swatch-name">{swatch.name}</span>
-                  <span className="swatch-hex">{swatch.hex}</span>
+                  <span className="swatch-photo">
+                    <Image
+                      src={scent.image}
+                      alt=""
+                      fill
+                      sizes="(min-width: 2200px) 26rem, (max-width: 820px) 72vw, 28vw"
+                      placeholder="blur"
+                      blurDataURL={scent.blur}
+                    />
+                  </span>
+                  <span className="swatch-name">{scent.name}</span>
                 </button>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="mix" className="mix" data-colour={mixed}>
+        <section id="blend" className="mix" data-colour={mixed}>
           <div
             ref={mixFieldRef}
             className="mix-field"
             style={{ background: mixed, color: mixedInk }}
           >
             <h2 className="mix-name">{mixedName}</h2>
+            <div className="mix-notes">
+              <p>Top — {notes.top}</p>
+              <p>Heart — {notes.heart}</p>
+              <p>Base — {notes.base}</p>
+            </div>
             <div className="mix-meta">
               <span>
-                {mixA.name} → {mixB.name}
+                {mixA.name} · {mixB.name}
               </span>
               <span>{mixed}</span>
             </div>
@@ -630,27 +666,28 @@ export function Landing() {
                 scrollTo("shop");
               }}
             >
-              Order this colour
+              Order this blend
             </a>
           </div>
           <div className="mix-controls">
-            <div className="mix-picks" role="group" aria-label="Choose two colours">
-              {CHAPTERS.map((swatch) => {
-                const pressed = swatch.id === mixA.id || swatch.id === mixB.id;
+            <h2 className="mix-title">Blend your own</h2>
+            <div className="mix-picks" role="group" aria-label="Choose two scents">
+              {SCENTS.map((scent) => {
+                const pressed = scent.id === mixA.id || scent.id === mixB.id;
                 return (
                   <button
-                    key={swatch.id}
+                    key={scent.id}
                     type="button"
                     className="mix-pick"
                     aria-pressed={pressed}
                     onClick={() => {
-                      if (swatch.id === mixA.id || swatch.id === mixB.id) return;
+                      if (scent.id === mixA.id || scent.id === mixB.id) return;
                       setMixA(mixB);
-                      setMixB(swatch);
+                      setMixB(scent);
                     }}
                   >
-                    <span className="mix-dot" style={{ background: swatch.hex }} />
-                    {swatch.name}
+                    <span className="mix-dot" style={{ background: scent.hex }} />
+                    {scent.name}
                   </button>
                 );
               })}
@@ -663,7 +700,7 @@ export function Landing() {
                 min={0}
                 max={100}
                 value={Math.round(mixT * 100)}
-                aria-label="Mix ratio"
+                aria-label="Blend ratio"
                 onChange={(e) => setMixT(Number(e.target.value) / 100)}
               />
               <span>{mixB.name}</span>
@@ -671,23 +708,70 @@ export function Landing() {
           </div>
         </section>
 
+        <section id="shop" className="shop" data-colour="#101214">
+          <div className="shop-head">
+            <h2 className="shop-title">Bottled by hand.</h2>
+            <div className="shop-size" role="group" aria-label="Bottle size">
+              <button
+                type="button"
+                aria-pressed={bottleSize === "50ml"}
+                onClick={() => setBottleSize("50ml")}
+              >
+                50ml
+              </button>
+              <button
+                type="button"
+                aria-pressed={bottleSize === "100ml"}
+                onClick={() => setBottleSize("100ml")}
+              >
+                100ml
+              </button>
+            </div>
+          </div>
+          <div className="bottle-row">
+            {SCENTS.map((scent) => (
+              <article key={scent.id} className="bottle-card">
+                <div className="bottle-photo" style={{ background: scent.hex }}>
+                  <Image
+                    src={scent.image}
+                    alt={`${scent.name} ${bottleSize}`}
+                    fill
+                    sizes="(min-width: 2200px) 18vw, (max-width: 820px) 46vw, 18vw"
+                    placeholder="blur"
+                    blurDataURL={scent.blur}
+                  />
+                </div>
+                <h3 className="bottle-name">{scent.name}</h3>
+                <p className="bottle-meta">
+                  <span>{bottleSize}</span>
+                  <span>{BOTTLE_PRICES[bottleSize]}</span>
+                </p>
+              </article>
+            ))}
+          </div>
+          <div id="discovery" className="discovery">
+            <h3 className="discovery-title">Discovery set</h3>
+            <p className="discovery-copy">Five scents, 2ml each. ₹1,200.</p>
+          </div>
+        </section>
+
         <HowItWorks />
 
-        <section className="finale" data-colour="#E25A2A">
+        <section className="finale" data-colour="#E0562B">
           <svg className="brush" viewBox="0 0 1200 420" aria-hidden="true">
             <path
               ref={brushRef}
               d="M40 250 C 180 80, 320 340, 470 190 S 760 60, 900 210 S 1080 340, 1160 160"
             />
           </svg>
-          <h2 className="finale-title">Find your colour.</h2>
+          <h2 className="finale-title">Find your scent.</h2>
           <button
             ref={ctaRef}
             type="button"
             className="finale-cta"
-            onClick={() => scrollTo("shop")}
+            onClick={() => scrollTo("discovery")}
           >
-            Order samples
+            Order a discovery set
           </button>
         </section>
       </main>
@@ -695,7 +779,7 @@ export function Landing() {
       <footer className="footer">
         <span>Tincture</span>
         <span>Colour, poured slowly.</span>
-        <span>A fictional house, made for the eye.</span>
+        <span>A fictional fragrance house.</span>
       </footer>
     </div>
   );

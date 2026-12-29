@@ -2,7 +2,7 @@
 
 Colour, poured slowly.
 
-A single landing page for a fictional premium paint house. Built as a UI/UX portfolio piece: full-bleed colour, editorial type, and scroll-choreographed motion. No photographs.
+A single landing page for a fictional small-batch fragrance house. Five eaux de parfum, steeped for months.
 
 ## Run
 
@@ -10,6 +10,16 @@ A single landing page for a fictional premium paint house. Built as a UI/UX port
 npm install
 npm run dev
 ```
+
+## Images
+
+Product photos live in `public/images/`:
+
+- `hero.jpg`
+- `bottle-harbour.jpg`, `bottle-persimmon.jpg`, `bottle-violet.jpg`, `bottle-lichen.jpg`, `bottle-oxblood.jpg`
+- `ingredient-botanicals.jpg`, `ingredient-drop.jpg`, `ingredient-pour.jpg`
+
+Until the final photographs arrive, those paths hold solid-colour placeholders.
 
 ## Stack
 

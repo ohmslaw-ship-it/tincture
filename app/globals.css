@@ -2,7 +2,7 @@
   --ink: #101214;
   --paper: #f2f1ee;
   --page: #101214;
-  --cursor: #e25a2a;
+  --cursor: #e0562b;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --pad: clamp(1.25rem, 3.2vw, 3.5rem);
   --display: var(--font-display), "Times New Roman", serif;
@@ -44,7 +44,7 @@ body {
 }
 
 ::selection {
-  background: #e25a2a;
+  background: #e0562b;
   color: #1a100c;
 }
 
@@ -170,7 +170,7 @@ canvas {
   width: 18px;
   height: 26px;
   border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
-  background: #e25a2a;
+  background: #e0562b;
   transform: translateY(-42vh) scale(0.7);
 }
 
@@ -179,7 +179,7 @@ canvas {
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: #e25a2a;
+  background: #e0562b;
   opacity: 0;
   transform: scale(0.2);
 }
@@ -195,7 +195,7 @@ canvas {
 .loader-wipe {
   position: absolute;
   inset: 0;
-  background: #e25a2a;
+  background: #e0562b;
   transform: translateY(100%);
 }
 
@@ -206,8 +206,33 @@ canvas {
   display: grid;
   align-content: end;
   padding: 6.2rem 0.6vw 3.2rem;
-  background: var(--ink);
+  background: #2a2624;
   overflow: hidden;
+}
+
+.hero-photo {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+}
+
+.hero-photo img {
+  object-fit: cover;
+}
+
+.hero-photo::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 46%;
+  background: linear-gradient(transparent, rgba(16, 18, 20, 0.78));
+  pointer-events: none;
+}
+
+.hero-word,
+.hero-copy {
+  position: relative;
+  z-index: 1;
 }
 
 .hero-word {
@@ -290,9 +315,41 @@ canvas {
   position: absolute;
   inset: 0;
   display: grid;
-  align-content: end;
+  grid-template-columns: minmax(0, 1.15fr) minmax(14rem, 0.7fr);
+  align-items: end;
+  gap: clamp(1.5rem, 4vw, 4rem);
   padding: 6.5rem var(--pad) 3.4rem;
   clip-path: inset(0 100% 0 0);
+}
+
+.chapter-bottle {
+  position: relative;
+  width: min(100%, 22rem);
+  aspect-ratio: 4 / 5;
+  justify-self: end;
+  overflow: hidden;
+  transform-origin: 50% 80%;
+}
+
+.chapter-bottle img,
+.swatch-photo img,
+.bottle-photo img,
+.how-stage img {
+  object-fit: cover;
+}
+
+.chapter-notes,
+.mix-notes {
+  display: grid;
+  gap: 0.28rem;
+  margin: 1rem 0 0;
+  font-size: 0.92rem;
+  letter-spacing: 0.02em;
+}
+
+.chapter-notes p,
+.mix-notes p {
+  margin: 0;
 }
 
 .chapter:first-child {
@@ -309,10 +366,8 @@ canvas {
 }
 
 .chapter-copy {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 2rem;
+  display: grid;
+  gap: 1.1rem;
   margin-top: 1.6rem;
 }
 
@@ -385,81 +440,24 @@ canvas {
   text-underline-offset: 0.35em;
 }
 
-.tin-row {
+.bottle-row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(2rem, 3.2vw, 3.6rem);
-  align-items: end;
+  gap: clamp(1.6rem, 2.8vw, 3rem);
 }
 
-.tin {
+.bottle-card {
   display: grid;
-  justify-items: center;
-  gap: 1.15rem;
+  gap: 0.85rem;
 }
 
-.tin-figure {
-  width: 100%;
-  transform-origin: 50% 88%;
-  transition: transform 720ms cubic-bezier(0.16, 1.22, 0.3, 1);
+.bottle-photo {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
 }
 
-.tin:hover .tin-figure,
-.tin:focus-within .tin-figure {
-  transform: rotate(-3.2deg);
-}
-
-.tin-svg {
-  width: 100%;
-  height: auto;
-  overflow: visible;
-}
-
-.tin-slosh {
-  transition: transform 760ms cubic-bezier(0.16, 1.18, 0.32, 1);
-}
-
-.tin:hover .tin-slosh,
-.tin:focus-within .tin-slosh {
-  transform: translate(7px, 3px);
-}
-
-.tin-sheen {
-  transition: transform 700ms cubic-bezier(0.16, 1.15, 0.32, 1);
-}
-
-.tin:hover .tin-sheen,
-.tin:focus-within .tin-sheen {
-  transform: translateX(-14px);
-}
-
-.tin-word {
-  font-family: var(--display), "Times New Roman", serif;
-  font-size: 13px;
-  letter-spacing: 0.2em;
-  fill: #1a1c1e;
-}
-
-.tin-label-name {
-  font-family: var(--display), "Times New Roman", serif;
-  letter-spacing: -0.03em;
-  fill: #1a1c1e;
-}
-
-.tin-batch {
-  font-family: var(--sans), "Helvetica Neue", sans-serif;
-  font-size: 11px;
-  letter-spacing: 0.14em;
-  fill: #3a3d40;
-}
-
-.tin-copy {
-  width: 100%;
-  display: grid;
-  gap: 0.4rem;
-}
-
-.tin-name {
+.bottle-name {
   margin: 0;
   font-family: var(--display);
   font-size: clamp(1.45rem, 1.6vw, 1.9rem);
@@ -467,7 +465,7 @@ canvas {
   line-height: 0.95;
 }
 
-.tin-meta {
+.bottle-meta {
   margin: 0;
   display: flex;
   gap: 1.1rem;
@@ -475,6 +473,24 @@ canvas {
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
   font-size: 0.92rem;
+}
+
+.discovery {
+  margin-top: clamp(3.5rem, 8vh, 6rem);
+  padding-top: 2rem;
+  border-top: 1px solid #2c3034;
+}
+
+.discovery-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 4vw, 3.4rem);
+  letter-spacing: -0.03em;
+}
+
+.discovery-copy {
+  margin: 0.6rem 0 0;
+  color: #c9c4bb;
 }
 
 /* Palette */
@@ -531,39 +547,52 @@ canvas {
 
 .swatch {
   flex: 0 0 auto;
-  width: clamp(11.5rem, 18vw, 16.5rem);
-  height: clamp(18rem, 48vh, 28rem);
+  width: clamp(15rem, 26vw, 22rem);
+  height: clamp(24rem, 62vh, 36rem);
   border: 0;
-  border-radius: 20px;
-  padding: 1.3rem 1.25rem 1.4rem;
+  border-radius: 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-end;
   text-align: left;
   color: inherit;
-  transform: translateY(0) scale(1);
-  transition:
-    transform 0.55s var(--ease-out),
-    box-shadow 0.55s var(--ease-out);
-  box-shadow: 0 18px 40px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  transform: translateY(0);
+  transition: transform 0.7s var(--ease-out);
+}
+
+.swatch-photo {
+  position: absolute;
+  inset: 0;
+}
+
+.swatch {
+  position: relative;
+}
+
+.swatch::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 36%;
+  background: linear-gradient(transparent, rgba(16, 18, 20, 0.45));
+  pointer-events: none;
 }
 
 .swatch:hover,
 .swatch:focus-visible {
-  transform: translateY(-14px) scale(1.035);
+  transform: translateY(-10px);
 }
 
 .swatch-name {
+  position: relative;
+  z-index: 1;
+  padding: 1.2rem 1.15rem 1.3rem;
   font-family: var(--display);
   font-size: clamp(1.7rem, 2.2vw, 2.3rem);
   letter-spacing: -0.03em;
   line-height: 0.95;
-}
-
-.swatch-hex {
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.1em;
-  font-size: 0.82rem;
 }
 
 /* Mix */
@@ -618,6 +647,13 @@ canvas {
   padding: 1.6rem var(--pad) 2.4rem;
   background: var(--ink);
   color: var(--paper);
+}
+
+.mix-title {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  letter-spacing: -0.03em;
 }
 
 .mix-picks {
@@ -712,29 +748,10 @@ canvas {
 }
 
 .how-stage {
-  min-height: clamp(12rem, 28vh, 18rem);
+  min-height: clamp(14rem, 32vh, 22rem);
   position: relative;
   overflow: hidden;
-}
-
-.how-wall,
-.how-wipe {
-  position: absolute;
-  inset: 0;
-}
-
-.how-wall {
-  background: #1a1c1e;
-}
-
-.how-wipe {
-  clip-path: inset(0 100% 0 0);
-}
-
-.how-pour svg,
-.how-paint svg {
-  width: min(100%, 22rem);
-  height: auto;
+  aspect-ratio: 3 / 2;
 }
 
 .how-label {
@@ -767,7 +784,7 @@ canvas {
 
 .brush path {
   fill: none;
-  stroke: #e25a2a;
+  stroke: #e0562b;
   stroke-width: 86;
   stroke-linecap: round;
   stroke-linejoin: round;
@@ -864,20 +881,26 @@ canvas {
   }
 
   .swatch {
-    width: 18.5rem;
-    height: 36rem;
+    width: 26rem;
+    height: 40rem;
   }
 
-  .tin-row {
-    gap: 4rem;
+  .bottle-row {
+    gap: 3.4rem;
   }
 
-  .tin-name {
+  .bottle-name {
     font-size: 2.15rem;
   }
 
-  .tin-meta {
+  .bottle-meta,
+  .chapter-notes,
+  .mix-notes {
     font-size: 1.05rem;
+  }
+
+  .chapter-bottle {
+    width: min(100%, 28rem);
   }
 
   .hero-clarity {
@@ -916,9 +939,19 @@ canvas {
     align-items: start;
   }
 
-  .tin-row {
+  .chapter {
+    grid-template-columns: 1fr;
+    align-content: end;
+  }
+
+  .chapter-bottle {
+    width: min(52vw, 14rem);
+    justify-self: start;
+  }
+
+  .bottle-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.6rem 1.6rem;
+    gap: 2.2rem 1.2rem;
   }
 
   .how-step {
@@ -970,17 +1003,10 @@ canvas {
     display: none !important;
   }
 
-  .chapter {
+  .chapter,
+  .chapter-bottle,
+  .how-stage {
     clip-path: none;
-  }
-
-  .tin:hover .tin-figure,
-  .tin:focus-within .tin-figure,
-  .tin:hover .tin-slosh,
-  .tin:focus-within .tin-slosh,
-  .tin:hover .tin-sheen,
-  .tin:focus-within .tin-sheen {
-    transform: none;
   }
 
   .nav {

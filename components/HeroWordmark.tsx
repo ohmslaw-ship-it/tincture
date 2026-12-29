@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { CHAPTERS } from "@/lib/colours";
+import { SCENTS } from "@/lib/colours";
 import { prefersReducedMotion } from "@/lib/motion";
 
 type Props = {
@@ -69,9 +69,9 @@ export function HeroWordmark({ active }: Props) {
       const leanX = (p.x - 0.5) * 80;
       const leanY = (p.y - 0.5) * 36;
 
-      CHAPTERS.forEach((chapter, i) => {
+      SCENTS.forEach((chapter, i) => {
         ctx.beginPath();
-        const base = (height / CHAPTERS.length) * i + leanY * (i % 2 === 0 ? 1 : -0.6);
+        const base = (height / SCENTS.length) * i + leanY * (i % 2 === 0 ? 1 : -0.6);
         ctx.moveTo(0, height);
         ctx.lineTo(0, base);
         for (let x = 0; x <= width; x += 8) {

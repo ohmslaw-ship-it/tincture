@@ -1,134 +1,119 @@
-export type Swatch = {
+export type Scent = {
   id: string;
   name: string;
+  short: string;
   hex: string;
   ink: string;
-  paper: string;
+  image: string;
+  blur: string;
   lineA: string;
   lineB: string;
+  top: string;
+  heart: string;
+  base: string;
 };
 
-export const CHAPTERS: Swatch[] = [
+export const SCENTS: Scent[] = [
   {
-    id: "harbour-teal",
-    name: "Harbour Teal",
-    hex: "#0C5C5A",
+    id: "salt-harbour",
+    name: "Salt Harbour",
+    short: "Salt",
+    hex: "#1F5E66",
     ink: "#F3F1EC",
-    paper: "#0C5C5A",
-    lineA: "A tide held still.",
-    lineB: "Cool enough to think in.",
+    image: "/images/bottle-harbour.jpg",
+    blur: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgQEBMQExYWFhYWFhoYGhsbGxoaGhobGxsdHR0iIiIdHR0bGx0dICAiIiUmJSMjIiMmJigoKDAwLi44ODpFRVP/xABMAAEBAAAAAAAAAAAAAAAAAAAABgEBAQAAAAAAAAAAAAAAAAAABAYQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAKAAgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCKAOT7/9k=",
+    lineA: "Cold salt on warm skin.",
+    lineB: "The harbour, after rain.",
+    top: "Sea salt, bergamot",
+    heart: "Violet leaf",
+    base: "Driftwood, ambergris",
   },
   {
-    id: "persimmon",
-    name: "Persimmon",
-    hex: "#E25A2A",
+    id: "persimmon-smoke",
+    name: "Persimmon Smoke",
+    short: "Smoke",
+    hex: "#E0562B",
     ink: "#1A100C",
-    paper: "#E25A2A",
-    lineA: "Late fruit, warm wall.",
-    lineB: "The hour before the lamps.",
+    image: "/images/bottle-persimmon.jpg",
+    blur: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgQEBMQExYWFhYWFhoYGhsbGxoaGhobGxsdHR0iIiIdHR0bGx0dICAiIiUmJSMjIiMmJigoKDAwLi44ODpFRVP/xABMAAEBAAAAAAAAAAAAAAAAAAAAAwEBAQAAAAAAAAAAAAAAAAAABgcQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAKAAgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCIAmpL/9k=",
+    lineA: "Ripe fruit, then the fire.",
+    lineB: "Sweetness with a dark edge.",
+    top: "Bitter orange",
+    heart: "Persimmon",
+    base: "Cade, labdanum",
   },
   {
-    id: "ink-violet",
-    name: "Ink Violet",
-    hex: "#2C1B4A",
+    id: "violet-ink",
+    name: "Violet Ink",
+    short: "Violet",
+    hex: "#3B2A6B",
     ink: "#F3F1EC",
-    paper: "#2C1B4A",
-    lineA: "Night, written down.",
-    lineB: "Quiet, and slightly royal.",
+    image: "/images/bottle-violet.jpg",
+    blur: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgQEBMQExYWFhYWFhoYGhsbGxoaGhobGxsdHR0iIiIdHR0bGx0dICAiIiUmJSMjIiMmJigoKDAwLi44ODpFRVP/xABMAAEBAAAAAAAAAAAAAAAAAAAABwEBAQAAAAAAAAAAAAAAAAAAAgUQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAKAAgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCbALxv/9k=",
+    lineA: "Night, written on the wrist.",
+    lineB: "Powder first. Then a quiet stain.",
+    top: "Pink pepper",
+    heart: "Violet, orris",
+    base: "Ink, musk",
   },
   {
-    id: "lichen",
-    name: "Lichen",
-    hex: "#C5CBA8",
+    id: "wet-lichen",
+    name: "Wet Lichen",
+    short: "Lichen",
+    hex: "#8A9A5B",
     ink: "#1C2114",
-    paper: "#C5CBA8",
-    lineA: "Stone after rain.",
-    lineB: "Green that learned patience.",
+    image: "/images/bottle-lichen.jpg",
+    blur: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgQEBMQExYWFhYWFhoYGhsbGxoaGhobGxsdHR0iIiIdHR0bGx0dICAiIiUmJSMjIiMmJigoKDAwLi44ODpFRVP/xABMAAEBAAAAAAAAAAAAAAAAAAAABAEBAQAAAAAAAAAAAAAAAAAAAgUQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAKAAgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwC4BDB//9k=",
+    lineA: "Stone, still wet.",
+    lineB: "Green that stays close.",
+    top: "Galbanum",
+    heart: "Wet moss",
+    base: "Oakmoss, vetiver",
   },
   {
     id: "oxblood",
     name: "Oxblood",
-    hex: "#5C1520",
+    short: "Oxblood",
+    hex: "#5A1A1F",
     ink: "#F6EFEA",
-    paper: "#5C1520",
-    lineA: "Old leather, last light.",
-    lineB: "Colour with a memory.",
+    image: "/images/bottle-oxblood.jpg",
+    blur: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAAAQABAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgQEBMQExYWFhYWFhoYGhsbGxoaGhobGxsdHR0iIiIdHR0bGx0dICAiIiUmJSMjIiMmJigoKDAwLi44ODpFRVP/xABMAAEBAAAAAAAAAAAAAAAAAAAABwEBAQAAAAAAAAAAAAAAAAAABAYQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAKAAgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCWADqB/9k=",
+    lineA: "Leather, warmed by skin.",
+    lineB: "A scent with a memory.",
+    top: "Saffron",
+    heart: "Rose absolute",
+    base: "Leather, benzoin",
   },
 ];
 
-export const PALETTE: Swatch[] = [
-  ...CHAPTERS,
-  {
-    id: "celadon",
-    name: "Celadon",
-    hex: "#7BA89A",
-    ink: "#10201C",
-    paper: "#7BA89A",
-    lineA: "",
-    lineB: "",
+export const CHAPTERS = SCENTS;
+
+export const HERO_IMAGE = {
+  src: "/images/hero.jpg",
+  blur: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAACgAJAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgQEBMQExYWFhYWFhoYGhsbGxoaGhobGxsdHR0iIiIdHR0bGx0dICAiIiUmJSMjIiMmJigoKDAwLi44ODpFRVP/xABMAAEBAAAAAAAAAAAAAAAAAAAABwEBAQAAAAAAAAAAAAAAAAAAAAIQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAFAAgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCSgCn/2Q==",
+};
+
+export const INGREDIENTS = {
+  botanicals: {
+    src: "/images/ingredient-botanicals.jpg",
+    blur: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAADwAQAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgQEBMQExYWFhYWFhoYGhsbGxoaGhobGxsdHR0iIiIdHR0bGx0dICAiIiUmJSMjIiMmJigoKDAwLi44ODpFRVP/xABMAAEBAAAAAAAAAAAAAAAAAAAABwEBAQAAAAAAAAAAAAAAAAAAAQIQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAFAAgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCQABD/2Q==",
   },
-  {
-    id: "night-fig",
-    name: "Night Fig",
-    hex: "#3A2438",
-    ink: "#F3F1EC",
-    paper: "#3A2438",
-    lineA: "",
-    lineB: "",
+  drop: {
+    src: "/images/ingredient-drop.jpg",
+    blur: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAADwAQAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgQEBMQExYWFhYWFhoYGhsbGxoaGhobGxsdHR0iIiIdHR0bGx0dICAiIiUmJSMjIiMmJigoKDAwLi44ODpFRVP/xABLAAEBAAAAAAAAAAAAAAAAAAAABwEBAAAAAAAAAAAAAAAAAAAAAhABAAAAAAAAAAAAAAAAAAAAABEBAAAAAAAAAAAAAAAAAAAAAP/AABEIAAUACAMBIgACEQADEQD/2gAMAwEAAhEDEQA/AI4AQv/Z",
   },
-  {
-    id: "river-clay",
-    name: "River Clay",
-    hex: "#A65A42",
-    ink: "#F6EFEA",
-    paper: "#A65A42",
-    lineA: "",
-    lineB: "",
+  pour: {
+    src: "/images/ingredient-pour.jpg",
+    blur: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAgAADwAQAAD//gAQTGF2YzYwLjMxLjEwMgD/2wBDAAgQEBMQExYWFhYWFhoYGhsbGxoaGhobGxsdHR0iIiIdHR0bGx0dICAiIiUmJSMjIiMmJigoKDAwLi44ODpFRVP/xABMAAEBAAAAAAAAAAAAAAAAAAAABwEBAQAAAAAAAAAAAAAAAAAAAgMQAQAAAAAAAAAAAAAAAAAAAAARAQAAAAAAAAAAAAAAAAAAAAD/wAARCAAFAAgDASIAAhEAAxEA/9oADAMBAAIRAxEAPwCOgCq//9k=",
   },
-  {
-    id: "verdigris",
-    name: "Verdigris",
-    hex: "#2F6F62",
-    ink: "#F3F1EC",
-    paper: "#2F6F62",
-    lineA: "",
-    lineB: "",
-  },
-  {
-    id: "sloe",
-    name: "Sloe",
-    hex: "#241C2C",
-    ink: "#F3F1EC",
-    paper: "#241C2C",
-    lineA: "",
-    lineB: "",
-  },
-  {
-    id: "bone",
-    name: "Bone",
-    hex: "#E4DDD0",
-    ink: "#1A1814",
-    paper: "#E4DDD0",
-    lineA: "",
-    lineB: "",
-  },
-  {
-    id: "ember",
-    name: "Ember",
-    hex: "#B83A28",
-    ink: "#F6EFEA",
-    paper: "#B83A28",
-    lineA: "",
-    lineB: "",
-  },
-];
+};
 
 export const INK = "#101214";
 export const PAPER = "#F2F1EE";
 
-export const TIN_PRICES = {
-  "1L": "₹1,850",
-  "2.5L": "₹3,950",
+export const BOTTLE_PRICES = {
+  "50ml": "₹4,800",
+  "100ml": "₹7,900",
 } as const;
 
 export function hexToRgb(hex: string): [number, number, number] {
@@ -167,25 +152,23 @@ export function inkFor(hex: string): string {
   return relativeLuminance(hex) > 0.42 ? "#1A1410" : "#F3F1EC";
 }
 
-const MIX_NAMES: { t: number; name: string }[] = [
-  { t: 0.12, name: "Harbour Teal" },
-  { t: 0.28, name: "Tide Persimmon" },
-  { t: 0.42, name: "Copper Harbour" },
-  { t: 0.58, name: "Fired Clay" },
-  { t: 0.74, name: "Warm Quay" },
-  { t: 0.88, name: "Kiln Light" },
-  { t: 1.01, name: "Persimmon" },
-];
+export function blendName(a: Scent, b: Scent, t: number): string {
+  if (t < 0.12) return a.name;
+  if (t > 0.88) return b.name;
+  return `${a.short} ${b.short}`;
+}
 
-export function mixName(a: Swatch, b: Swatch, t: number): string {
-  if (a.id === "harbour-teal" && b.id === "persimmon") {
-    return MIX_NAMES.find((n) => t < n.t)?.name ?? b.name;
-  }
-  if (t < 0.08) return a.name;
-  if (t > 0.92) return b.name;
-  if (t < 0.35) return `${a.name}, leaning`;
-  if (t > 0.65) return `${b.name}, leaning`;
-  return `${a.name} with ${b.name}`;
+function mergeNotes(a: string, b: string): string {
+  const parts = [...a.split(", "), ...b.split(", ")];
+  return [...new Set(parts)].join(", ");
+}
+
+export function blendNotes(a: Scent, b: Scent): { top: string; heart: string; base: string } {
+  return {
+    top: mergeNotes(a.top, b.top),
+    heart: mergeNotes(a.heart, b.heart),
+    base: mergeNotes(a.base, b.base),
+  };
 }
 
 export function rollerClip(progress: number): string {

@@ -17,7 +17,7 @@ const sans = Geist({
 export const metadata: Metadata = {
   title: "Tincture — Colour, poured slowly.",
   description:
-    "A premium paint house. Five named colours, mixed by hand, poured slowly.",
+    "A small-batch fragrance house. Five eaux de parfum, steeped for months.",
 };
 
 export default function RootLayout({

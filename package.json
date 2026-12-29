@@ -2,7 +2,7 @@
   "name": "tincture",
   "version": "1.0.0",
   "private": true,
-  "description": "Tincture — Colour, poured slowly. A premium paint brand landing page.",
+  "description": "Tincture — Colour, poured slowly. A small-batch fragrance house.",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
