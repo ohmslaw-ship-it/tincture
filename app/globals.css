@@ -202,11 +202,8 @@ canvas {
 /* Hero */
 .hero {
   position: relative;
-  min-height: 100svh;
-  display: grid;
-  align-content: space-between;
-  padding: 6.2rem 0.6vw 3.2rem;
-  background: #3d3737;
+  height: 100svh;
+  background: var(--ink);
   overflow: hidden;
 }
 
@@ -214,87 +211,31 @@ canvas {
   position: absolute;
   inset: 0;
   z-index: 0;
+  clip-path: inset(100% 0 0 0);
 }
 
-.hero-photo-layer {
-  position: absolute;
-  inset: 0;
-  will-change: transform;
-}
-
-.hero-photo-extend {
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: max(0px, calc(100svh - 56.25vw + 2px));
-  overflow: hidden;
-  pointer-events: none;
-}
-
-.hero-photo-extend::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: 0;
-  height: 3px;
-  background: url("/images/hero.jpg") center top / 100vw auto no-repeat;
-  transform: scaleY(90);
-  transform-origin: top center;
+.hero-photo picture,
+.hero-photo img {
+  width: 100%;
+  height: 100%;
 }
 
 .hero-photo img {
-  object-fit: contain;
-  object-position: center bottom;
-}
-
-.hero-photo::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  background: linear-gradient(
-    108deg,
-    transparent 36%,
-    rgba(255, 252, 246, 0.28) 50%,
-    transparent 64%
-  );
-  transform: translateX(-130%);
-  pointer-events: none;
-}
-
-.hero.is-lit .hero-photo::before {
-  animation: hero-sweep 1.7s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-}
-
-@keyframes hero-sweep {
-  to {
-    transform: translateX(130%);
-  }
-}
-
-.hero-photo::after {
-  content: "";
-  position: absolute;
-  inset: auto 0 0;
-  height: 42%;
-  z-index: 1;
-  background: linear-gradient(transparent, rgba(16, 18, 20, 0.72));
-  pointer-events: none;
-}
-
-.hero-word,
-.hero-copy {
-  position: relative;
-  z-index: 1;
+  object-fit: cover;
+  object-position: right 78%;
 }
 
 .hero-word {
-  position: relative;
+  position: absolute;
+  left: 4vw;
+  right: 4vw;
+  top: 50%;
+  z-index: 3;
   margin: 0;
-  width: 100%;
   line-height: 0.78;
+  translate: 0 -50%;
+  transform-origin: 0 0;
+  will-change: transform;
 }
 
 .hero-word canvas {
@@ -302,20 +243,15 @@ canvas {
   height: auto;
 }
 
-.hero-fallback {
-  font-family: var(--display);
-  font-size: clamp(4.4rem, 18.4vw, 16.5rem);
-  letter-spacing: -0.045em;
-  color: #e25a2a;
-}
-
 .hero-copy {
-  display: flex;
-  justify-content: space-between;
-  align-items: end;
-  gap: 2rem;
-  margin-top: clamp(1.6rem, 4vh, 3rem);
-  padding-inline: var(--pad);
+  position: absolute;
+  left: var(--pad);
+  top: 7.2rem;
+  z-index: 2;
+  display: grid;
+  gap: 0.85rem;
+  width: min(38vw, 26rem);
+  opacity: 0;
 }
 
 .hero-tag {
@@ -328,18 +264,6 @@ canvas {
   letter-spacing: -0.03em;
 }
 
-.hero-note {
-  margin: 0;
-  max-width: 28ch;
-  font-size: clamp(0.95rem, 1.15vw, 1.15rem);
-  color: #c9c4bb;
-}
-
-.hero-lead {
-  display: grid;
-  gap: 0.85rem;
-}
-
 .hero-clarity {
   margin: 0;
   max-width: 28ch;
@@ -347,11 +271,36 @@ canvas {
   color: #d8d3ca;
 }
 
-.hero-tag .char,
-.hero-tag .word,
-.hero-clarity .char,
-.hero-clarity .word {
-  display: inline-block;
+.hero-cta {
+  justify-self: start;
+  margin-top: 0.4rem;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 0.15rem;
+  font-size: 0.82rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+}
+
+.hero.is-static .hero-photo {
+  clip-path: none;
+}
+
+.hero.is-static .hero-copy {
+  opacity: 1;
+}
+
+.nav.is-away {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.nav.is-away a,
+.nav.is-away button {
+  pointer-events: none;
+}
+
+.nav-logo.is-docking {
+  opacity: 0;
 }
 
 /* Chapters */
@@ -924,10 +873,6 @@ canvas {
     font-size: 1.125rem;
   }
 
-  .hero-fallback {
-    font-size: clamp(16rem, 16.5vw, 26rem);
-  }
-
   .hero-tag {
     font-size: clamp(3.4rem, 3.6vw, 5.4rem);
   }
@@ -998,13 +943,21 @@ canvas {
     pointer-events: auto;
   }
 
-  .hero-copy,
   .chapter-copy,
   .palette-head,
   .shop-head,
   .footer {
     flex-direction: column;
     align-items: start;
+  }
+
+  .hero-photo img {
+    object-position: center bottom;
+  }
+
+  .hero-copy {
+    top: 6.4rem;
+    width: min(88vw, 24rem);
   }
 
   .chapter {
@@ -1029,6 +982,7 @@ canvas {
 
   .hero-tag {
     max-width: none;
+    font-size: clamp(1.8rem, 8vw, 2.6rem);
   }
 
   .swatch {
@@ -1077,12 +1031,12 @@ canvas {
     clip-path: none;
   }
 
-  .hero-photo-layer {
-    transform: none !important;
+  .hero-photo {
+    clip-path: none;
   }
 
-  .hero-photo::before {
-    display: none;
+  .hero-copy {
+    opacity: 1;
   }
 
   .nav {

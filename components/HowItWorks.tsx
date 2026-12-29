@@ -55,6 +55,12 @@ export function HowItWorks() {
     reveal(pour, "inset(100% 0 0 0)");
     reveal(brush, rollerClip(0));
 
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts.ready.then(refresh);
+    rootRef.current?.querySelectorAll("img").forEach((img) => {
+      if (!img.complete) img.addEventListener("load", refresh, { once: true });
+    });
+
     return () => {
       triggers.forEach((t) => t.kill());
     };

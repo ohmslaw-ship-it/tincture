@@ -90,6 +90,7 @@ export const CHAPTERS = SCENTS;
 
 export const HERO_IMAGE = {
   src: "/images/hero.jpg",
+  mobile: "/images/hero-mobile.jpg",
   blur: "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDABkRExYTEBkWFBYcGxkeJT4pJSIiJUw3Oi0+WlBfXllQV1ZkcJB6ZGqIbFZXfap+iJSZoaKhYXiwva+cu5CeoZr/2wBDARscHCUhJUkpKUmaZ1dnmpqampqampqampqampqampqampqampqampqampqampqampqampqampqampqampqampr/wAARCAAHAAwDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwCp9mjRQMsfWqzxgMcDIoopDP/Z",
 };
 
@@ -169,6 +170,29 @@ export function blendNotes(a: Scent, b: Scent): { top: string; heart: string; ba
     heart: mergeNotes(a.heart, b.heart),
     base: mergeNotes(a.base, b.base),
   };
+}
+
+export function rollerClipUp(progress: number): string {
+  const y = (1 - progress) * 108 - 4;
+  const wobble = [
+    [0, 0.0],
+    [7, 1.4],
+    [14, -0.8],
+    [22, 1.1],
+    [31, -1.3],
+    [40, 0.6],
+    [49, -1.0],
+    [58, 1.3],
+    [67, -0.5],
+    [76, 1.0],
+    [85, -1.2],
+    [93, 0.7],
+    [100, 0.0],
+  ];
+  const edge = wobble
+    .map(([x, d]) => `${x}% ${(y + d).toFixed(2)}%`)
+    .join(", ");
+  return `polygon(0% 100%, ${edge}, 100% 100%)`;
 }
 
 export function rollerClip(progress: number): string {

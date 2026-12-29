@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import { HeroPhoto } from "@/components/HeroPhoto";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -10,7 +11,6 @@ import { HeroWordmark } from "@/components/HeroWordmark";
 import { HowItWorks } from "@/components/HowItWorks";
 import {
   BOTTLE_PRICES,
-  HERO_IMAGE,
   INK,
   SCENTS,
   blendName,
@@ -18,6 +18,7 @@ import {
   inkFor,
   mixHex,
   rollerClip,
+  rollerClipUp,
   type Scent,
 } from "@/lib/colours";
 import { isCoarsePointer, isNarrow, prefersReducedMotion } from "@/lib/motion";
@@ -119,51 +120,85 @@ export function Landing() {
       gsap.ticker.lagSmoothing(0);
     }
 
-    const hero = root.querySelector<HTMLElement>(".hero");
-    const heroLayer = root.querySelector<HTMLElement>(".hero-photo-layer");
-    if (hero && heroLayer && !reduced) {
-      hero.classList.add("is-lit");
-      gsap.fromTo(
-        heroLayer,
-        { scale: 1.08 },
-        { scale: 1, duration: 2.6, ease: "power2.out" },
-      );
-      gsap.to(heroLayer, {
-        yPercent: 7,
-        ease: "none",
-        scrollTrigger: {
+      const hero = root.querySelector<HTMLElement>(".hero");
+    const heroPhoto = root.querySelector<HTMLElement>(".hero-photo");
+    const heroWord = root.querySelector<HTMLElement>(".hero-word");
+    const heroCopy = root.querySelector<HTMLElement>(".hero-copy");
+    const navLogo = navRef.current?.querySelector<HTMLElement>(".nav-logo");
+    let heroDocked = reduced;
+    const heroEase = gsap.parseEase("power3.inOut");
+
+    const placeWord = () => {
+      if (!hero || !heroWord) return;
+      gsap.set(heroWord, { x: 0, y: 0, scale: 1 });
+      heroWord.style.translate = "none";
+      const top = (hero.clientHeight - heroWord.offsetHeight) / 2;
+      heroWord.style.top = `${Math.max(0, top)}px`;
+    };
+
+    const applyHero = (progress: number) => {
+      if (!hero || !heroPhoto || !heroWord || !heroCopy || !navLogo) return;
+      const wipe = Math.min(1, progress / 0.7);
+      heroPhoto.style.clipPath = wipe >= 1 ? "none" : rollerClipUp(wipe);
+
+      const travel = gsap.utils.clamp(0, 1, (progress - 0.04) / 0.74);
+      const eased = heroEase(travel);
+      const start = heroWord.dataset.start?.split(",").map(Number);
+      const end = heroWord.dataset.end?.split(",").map(Number);
+      if (start && end && start.length === 4 && end.length === 4) {
+        const scale = gsap.utils.interpolate(1, end[2] / start[2], eased);
+        const x = gsap.utils.interpolate(start[0], end[0], eased) - start[0];
+        const y = gsap.utils.interpolate(start[1], end[1], eased) - start[1];
+        gsap.set(heroWord, { x, y, scale, transformOrigin: "0 0" });
+      }
+
+      const copyP = gsap.utils.clamp(0, 1, (progress - 0.78) / 0.18);
+      gsap.set(heroCopy, { opacity: copyP, y: (1 - copyP) * 18 });
+
+      const docked = progress > 0.94;
+      heroDocked = docked;
+      navRef.current?.classList.toggle("is-away", progress < 0.12);
+      navLogo.classList.toggle("is-docking", !docked);
+      heroWord.style.opacity = docked ? "0" : "1";
+      if (progress < 0.12) navRef.current?.classList.remove("is-hidden");
+    };
+
+    const measureHero = () => {
+      if (!heroWord || !navLogo) return;
+      placeWord();
+      const start = heroWord.getBoundingClientRect();
+      const end = navLogo.getBoundingClientRect();
+      heroWord.dataset.start = [start.left, start.top, start.width, start.height].join(",");
+      heroWord.dataset.end = [end.left, end.top, end.width, end.height].join(",");
+    };
+
+    if (hero && heroPhoto && heroWord && heroCopy && navLogo) {
+      if (reduced) {
+        hero.classList.add("is-static");
+        heroPhoto.style.clipPath = "none";
+        heroCopy.style.opacity = "1";
+        navRef.current?.classList.remove("is-away");
+      } else {
+        navRef.current?.classList.add("is-away");
+        navLogo.classList.add("is-docking");
+        heroCopy.style.opacity = "0";
+        measureHero();
+        applyHero(0);
+        ScrollTrigger.create({
           trigger: hero,
           start: "top top",
-          end: "bottom top",
-          scrub: 0.6,
-        },
-      });
-    }
-
-    if (tagRef.current && !reduced) {
-      const split = new SplitText(tagRef.current, { type: "chars,words" });
-      splits.push(split);
-      gsap.from(split.chars, {
-        yPercent: 110,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.018,
-        ease: "power4.out",
-        delay: 0.05,
-      });
-    }
-
-    if (clarityRef.current && !reduced) {
-      const split = new SplitText(clarityRef.current, { type: "chars,words" });
-      splits.push(split);
-      gsap.from(split.chars, {
-        yPercent: 110,
-        opacity: 0,
-        duration: 0.9,
-        stagger: 0.018,
-        ease: "power4.out",
-        delay: 0.28,
-      });
+          end: () => `+=${window.innerHeight * 1.1}`,
+          pin: true,
+          scrub: 0.65,
+          anticipatePin: 1,
+          invalidateOnRefresh: true,
+          onRefresh: (self) => {
+            measureHero();
+            applyHero(self.progress);
+          },
+          onUpdate: (self) => applyHero(self.progress),
+        });
+      }
     }
 
     const chapterEls = gsap.utils.toArray<HTMLElement>(".chapter");
@@ -178,55 +213,63 @@ export function Landing() {
         });
       } else {
         chapterEls.forEach((el, i) => {
-          if (i === 0) el.style.clipPath = "none";
-          else el.style.clipPath = rollerClip(0);
+          el.style.clipPath = i === 0 ? "none" : rollerClip(0);
           const bottle = el.querySelector<HTMLElement>(".chapter-bottle");
-          if (bottle && i > 0) bottle.style.clipPath = rollerClip(0);
+          const name = el.querySelector<HTMLElement>(".chapter-name");
+          const copy = el.querySelector<HTMLElement>(".chapter-copy");
+          if (i > 0) {
+            if (bottle) gsap.set(bottle, { opacity: 0, y: 28 });
+            if (name) gsap.set(name, { opacity: 0, y: 28 });
+            if (copy) gsap.set(copy, { opacity: 0, y: 22 });
+          }
         });
-        const firstBottle = chapterEls[0]?.querySelector<HTMLElement>(".chapter-bottle");
-        if (firstBottle) {
-          gsap.fromTo(
-            firstBottle,
-            { scale: 1.08, y: 28 },
-            { scale: 1, y: 0, duration: 1.1, ease: "power4.out", delay: 0.15 },
-          );
-        }
         const tl = gsap.timeline({
           scrollTrigger: {
             trigger: chapters,
             start: "top top",
-            end: () => `+=${window.innerHeight * chapterEls.length}`,
+            end: () => `+=${window.innerHeight * 1.15 * chapterEls.length}`,
             pin: true,
-            scrub: 0.65,
+            scrub: 0.7,
             anticipatePin: 1,
           },
         });
+        tl.to({}, { duration: 0.28 });
         chapterEls.forEach((el, i) => {
           if (i === 0) return;
           const state = { p: 0 };
           const bottle = el.querySelector<HTMLElement>(".chapter-bottle");
+          const name = el.querySelector<HTMLElement>(".chapter-name");
+          const copy = el.querySelector<HTMLElement>(".chapter-copy");
           tl.to(state, {
             p: 1,
-            duration: 1,
+            duration: 0.72,
             ease: "none",
             onUpdate: () => {
-              el.style.clipPath = rollerClip(state.p);
-              if (bottle) {
-                bottle.style.clipPath = rollerClip(Math.min(1, state.p * 1.08));
-                const scale = 1.08 - state.p * 0.08;
-                const y = (1 - state.p) * 36;
-                bottle.style.transform = `translate3d(0, ${y}px, 0) scale(${scale})`;
-              }
+              el.style.clipPath = state.p >= 1 ? "none" : rollerClip(state.p);
             },
           });
-          const name = el.querySelector(".chapter-name");
-          const copy = el.querySelector(".chapter-copy");
-          if (name && copy) {
+          tl.to({}, { duration: 0.1 });
+          if (name) {
             tl.fromTo(
-              [name, copy],
-              { y: 36, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.28, ease: "power4.out" },
-              "<0.35",
+              name,
+              { y: 28, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.22, ease: "power3.out" },
+            );
+          }
+          if (copy) {
+            tl.fromTo(
+              copy,
+              { y: 22, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.22, ease: "power3.out" },
+              "<0.06",
+            );
+          }
+          if (bottle) {
+            tl.fromTo(
+              bottle,
+              { y: 28, opacity: 0 },
+              { y: 0, opacity: 1, duration: 0.28, ease: "power3.out" },
+              "<0.08",
             );
           }
         });
@@ -291,16 +334,30 @@ export function Landing() {
 
       const nav = navRef.current;
       const y = window.scrollY;
-      if (nav && !menuOpenRef.current) {
+      if (nav && !menuOpenRef.current && heroDocked) {
         if (y > lastY + 6 && y > 90) nav.classList.add("is-hidden");
         else if (y < lastY - 6) nav.classList.remove("is-hidden");
+      } else if (nav && !heroDocked) {
+        nav.classList.remove("is-hidden");
       }
       lastY = y;
     };
     window.addEventListener("scroll", onSection, { passive: true });
     onSection();
 
-    requestAnimationFrame(() => ScrollTrigger.refresh());
+    const refresh = () => ScrollTrigger.refresh();
+    document.fonts.ready.then(refresh);
+    const images = Array.from(root.querySelectorAll("img"));
+    let pending = images.filter((img) => !img.complete).length;
+    const onImage = () => {
+      pending -= 1;
+      if (pending <= 0) refresh();
+    };
+    images.forEach((img) => {
+      if (!img.complete) img.addEventListener("load", onImage, { once: true });
+    });
+    window.addEventListener("load", refresh);
+    requestAnimationFrame(refresh);
 
     return () => {
       splits.forEach((s) => s.revert());
@@ -308,6 +365,7 @@ export function Landing() {
         const el = trigger.trigger;
         if (!(el instanceof Element)) return;
         if (
+          el.closest(".hero") ||
           el.closest(".chapters") ||
           el.closest(".palette") ||
           el.closest(".finale")
@@ -316,6 +374,8 @@ export function Landing() {
         }
       });
       window.removeEventListener("scroll", onSection);
+      window.removeEventListener("load", refresh);
+      images.forEach((img) => img.removeEventListener("load", onImage));
       if (ticker) gsap.ticker.remove(ticker);
       lenis?.destroy();
     };
@@ -489,6 +549,7 @@ export function Landing() {
 
       <header ref={navRef} className={`nav${menuOpen ? " is-open" : ""}`}>
         <a
+          className="nav-logo"
           href="#top"
           onClick={(e) => {
             e.preventDefault();
@@ -553,34 +614,28 @@ export function Landing() {
       </header>
 
       <main id="top">
-        <section className="hero" data-colour="#3D3737">
+        <section className="hero" data-colour="#101214">
           <div className="hero-photo">
-            <div className="hero-photo-layer">
-              <div className="hero-photo-extend" aria-hidden="true" />
-              <Image
-                src={HERO_IMAGE.src}
-                alt="Five Tincture bottles in a row"
-                fill
-                priority
-                sizes="100vw"
-                placeholder="blur"
-                blurDataURL={HERO_IMAGE.blur}
-              />
-            </div>
+            <HeroPhoto />
           </div>
-          <HeroWordmark active={ready} />
+          <HeroWordmark active />
           <div className="hero-copy">
-            <div className="hero-lead">
-              <p ref={tagRef} className="hero-tag">
-                Colour, poured slowly.
-              </p>
-              <p ref={clarityRef} className="hero-clarity">
-                Small-batch fragrance, steeped for months.
-              </p>
-            </div>
-            <p className="hero-note">
-              Five eaux de parfum. Steeped, then bottled by hand.
+            <p ref={tagRef} className="hero-tag">
+              Colour, poured slowly.
             </p>
+            <p ref={clarityRef} className="hero-clarity">
+              Small-batch fragrance, steeped for months.
+            </p>
+            <a
+              className="hero-cta"
+              href="#discovery"
+              onClick={(e) => {
+                e.preventDefault();
+                scrollTo("discovery");
+              }}
+            >
+              Discovery set
+            </a>
           </div>
         </section>
 
