@@ -12,16 +12,16 @@ export function HeroPhoto() {
   } = getImageProps({
     ...common,
     src: HERO_IMAGE.src,
-    width: 1920,
-    height: 1080,
+    width: 2560,
+    height: 1440,
   });
   const {
     props: { srcSet: mobile, ...img },
   } = getImageProps({
     ...common,
     src: HERO_IMAGE.mobile,
-    width: 1080,
-    height: 1920,
+    width: 1200,
+    height: 1800,
   });
 
   return (

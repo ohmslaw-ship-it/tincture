@@ -222,7 +222,7 @@ canvas {
 
 .hero-photo img {
   object-fit: cover;
-  object-position: right 78%;
+  object-position: center center;
 }
 
 .hero-word {
@@ -250,7 +250,8 @@ canvas {
   z-index: 2;
   display: grid;
   gap: 0.85rem;
-  width: min(38vw, 26rem);
+  width: min(42vw, 26rem);
+  max-width: 45%;
   opacity: 0;
 }
 
