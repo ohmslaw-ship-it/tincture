@@ -204,9 +204,9 @@ canvas {
   position: relative;
   min-height: 100svh;
   display: grid;
-  align-content: end;
+  align-content: space-between;
   padding: 6.2rem 0.6vw 3.2rem;
-  background: #2a2624;
+  background: #3d3737;
   overflow: hidden;
 }
 
@@ -216,16 +216,71 @@ canvas {
   z-index: 0;
 }
 
+.hero-photo-layer {
+  position: absolute;
+  inset: 0;
+  will-change: transform;
+}
+
+.hero-photo-extend {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: max(0px, calc(100svh - 56.25vw + 2px));
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.hero-photo-extend::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  background: url("/images/hero.jpg") center top / 100vw auto no-repeat;
+  transform: scaleY(90);
+  transform-origin: top center;
+}
+
 .hero-photo img {
-  object-fit: cover;
+  object-fit: contain;
+  object-position: center bottom;
+}
+
+.hero-photo::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: linear-gradient(
+    108deg,
+    transparent 36%,
+    rgba(255, 252, 246, 0.28) 50%,
+    transparent 64%
+  );
+  transform: translateX(-130%);
+  pointer-events: none;
+}
+
+.hero.is-lit .hero-photo::before {
+  animation: hero-sweep 1.7s 0.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes hero-sweep {
+  to {
+    transform: translateX(130%);
+  }
 }
 
 .hero-photo::after {
   content: "";
   position: absolute;
   inset: auto 0 0;
-  height: 46%;
-  background: linear-gradient(transparent, rgba(16, 18, 20, 0.78));
+  height: 42%;
+  z-index: 1;
+  background: linear-gradient(transparent, rgba(16, 18, 20, 0.72));
   pointer-events: none;
 }
 
@@ -336,6 +391,19 @@ canvas {
 .bottle-photo img,
 .how-stage img {
   object-fit: cover;
+}
+
+.chapter-bottle img,
+.swatch-photo img,
+.bottle-photo img {
+  -webkit-mask-image:
+    linear-gradient(to right, transparent 0%, #000 24%, #000 80%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%);
+  -webkit-mask-composite: source-in;
+  mask-image:
+    linear-gradient(to right, transparent 0%, #000 24%, #000 80%, transparent 100%),
+    linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%);
+  mask-composite: intersect;
 }
 
 .chapter-notes,
@@ -1007,6 +1075,14 @@ canvas {
   .chapter-bottle,
   .how-stage {
     clip-path: none;
+  }
+
+  .hero-photo-layer {
+    transform: none !important;
+  }
+
+  .hero-photo::before {
+    display: none;
   }
 
   .nav {

@@ -119,6 +119,27 @@ export function Landing() {
       gsap.ticker.lagSmoothing(0);
     }
 
+    const hero = root.querySelector<HTMLElement>(".hero");
+    const heroLayer = root.querySelector<HTMLElement>(".hero-photo-layer");
+    if (hero && heroLayer && !reduced) {
+      hero.classList.add("is-lit");
+      gsap.fromTo(
+        heroLayer,
+        { scale: 1.08 },
+        { scale: 1, duration: 2.6, ease: "power2.out" },
+      );
+      gsap.to(heroLayer, {
+        yPercent: 7,
+        ease: "none",
+        scrollTrigger: {
+          trigger: hero,
+          start: "top top",
+          end: "bottom top",
+          scrub: 0.6,
+        },
+      });
+    }
+
     if (tagRef.current && !reduced) {
       const split = new SplitText(tagRef.current, { type: "chars,words" });
       splits.push(split);
@@ -532,17 +553,20 @@ export function Landing() {
       </header>
 
       <main id="top">
-        <section className="hero" data-colour="#2A2624">
+        <section className="hero" data-colour="#3D3737">
           <div className="hero-photo">
-            <Image
-              src={HERO_IMAGE.src}
-              alt="Five Tincture bottles in a row"
-              fill
-              priority
-              sizes="100vw"
-              placeholder="blur"
-              blurDataURL={HERO_IMAGE.blur}
-            />
+            <div className="hero-photo-layer">
+              <div className="hero-photo-extend" aria-hidden="true" />
+              <Image
+                src={HERO_IMAGE.src}
+                alt="Five Tincture bottles in a row"
+                fill
+                priority
+                sizes="100vw"
+                placeholder="blur"
+                blurDataURL={HERO_IMAGE.blur}
+              />
+            </div>
           </div>
           <HeroWordmark active={ready} />
           <div className="hero-copy">
