@@ -4,7 +4,10 @@
   --page: #101214;
   --cursor: #e0562b;
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --pad: clamp(1.25rem, 3.2vw, 3.5rem);
+  --content: 1440px;
+  --gutter: clamp(1rem, 1.4vw, 1.5rem);
+  --edge: clamp(1.25rem, 4vw, 3.25rem);
+  --pad: max(var(--edge), calc((100% - var(--content)) / 2));
   --display: var(--font-display), "Times New Roman", serif;
   --sans: var(--font-sans), "Helvetica Neue", sans-serif;
 }
@@ -277,8 +280,8 @@ canvas {
 
 .hero-word {
   position: absolute;
-  left: 4vw;
-  right: 4vw;
+  left: var(--pad);
+  right: var(--pad);
   top: 50%;
   z-index: 3;
   margin: 0;
@@ -372,9 +375,9 @@ canvas {
   position: absolute;
   inset: 0;
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(14rem, 0.7fr);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
   align-items: end;
-  gap: clamp(1.5rem, 4vw, 4rem);
   padding: 6.5rem var(--pad) 3.4rem;
 }
 
@@ -382,6 +385,7 @@ canvas {
   position: relative;
   width: min(100%, 22rem);
   aspect-ratio: 4 / 5;
+  grid-column: 8 / 13;
   justify-self: end;
   overflow: hidden;
   transform-origin: 50% 80%;
@@ -436,6 +440,7 @@ canvas {
 }
 
 .chapter-copy {
+  grid-column: 1 / 7;
   display: grid;
   gap: 1.1rem;
   margin-top: 1.6rem;
@@ -514,7 +519,7 @@ canvas {
 .bottle-row {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: clamp(1.6rem, 2.8vw, 3rem);
+  gap: var(--gutter);
 }
 
 .bottle-card {
@@ -604,7 +609,7 @@ canvas {
 
 .palette-track {
   display: flex;
-  gap: 1.1rem;
+  gap: var(--gutter);
   padding: 1.4rem var(--pad) 2.4rem;
   width: max-content;
   cursor: grab;
@@ -817,9 +822,17 @@ canvas {
 
 .how-step {
   display: grid;
-  grid-template-columns: minmax(0, 1.4fr) minmax(12rem, 0.6fr);
-  gap: clamp(1.5rem, 4vw, 4rem);
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
   align-items: center;
+}
+
+.how-stage {
+  grid-column: 1 / 8;
+}
+
+.how-label {
+  grid-column: 8 / 13;
 }
 
 .how-stage {
@@ -893,13 +906,18 @@ canvas {
 }
 
 .footer {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  column-gap: var(--gutter);
+  align-items: baseline;
   padding: 1.4rem var(--pad) 1.8rem;
   color: #b7b2a8;
   font-size: 0.82rem;
 }
+
+.footer span:nth-child(1) { grid-column: 1 / 5; }
+.footer span:nth-child(2) { grid-column: 5 / 9; }
+.footer span:nth-child(3) { grid-column: 9 / 13; justify-self: end; }
 
 /* Cursor */
 .cursor {
@@ -924,7 +942,7 @@ canvas {
 
 @media (min-width: 2200px) {
   :root {
-    --pad: 5.5rem;
+    --content: 1680px;
   }
 
   body {
@@ -1018,10 +1036,18 @@ canvas {
 
   .chapter-copy,
   .palette-head,
-  .shop-head,
-  .footer {
+  .shop-head {
     flex-direction: column;
     align-items: start;
+  }
+
+  .footer {
+    grid-template-columns: 1fr;
+  }
+
+  .footer span:nth-child(n) {
+    grid-column: auto;
+    justify-self: start;
   }
 
   .hero-photo img {
@@ -1045,12 +1071,19 @@ canvas {
 
   .bottle-row {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 2.2rem 1.2rem;
+    gap: var(--gutter);
   }
 
   .how-step {
     grid-template-columns: 1fr;
     gap: 1rem;
+  }
+
+  .how-stage,
+  .how-label,
+  .chapter-copy,
+  .chapter-bottle {
+    grid-column: auto;
   }
 
   .hero-tag {
