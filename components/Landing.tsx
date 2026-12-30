@@ -17,11 +17,9 @@ import {
   blendNotes,
   inkFor,
   mixHex,
-  rollerClip,
-  rollerClipUp,
   type Scent,
 } from "@/lib/colours";
-import { isCoarsePointer, isNarrow, prefersReducedMotion } from "@/lib/motion";
+import { isCoarsePointer, isNarrow, prefersReducedMotion, setCurtain } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -153,7 +151,7 @@ export function Landing() {
     const applyHero = (progress: number) => {
       if (!hero || !heroPhoto || !heroWord || !heroCopy || !navLogo) return;
       const wipe = Math.min(1, progress / 0.7);
-      heroPhoto.style.clipPath = wipe >= 1 ? "none" : rollerClipUp(wipe);
+      setCurtain(heroPhoto, wipe);
 
       const travel = gsap.utils.clamp(0, 1, (progress - 0.04) / 0.74);
       const eased = heroEase(travel);
@@ -166,7 +164,7 @@ export function Landing() {
         gsap.set(heroWord, { x, y, scale, transformOrigin: "0 0" });
       }
 
-      const copyP = gsap.utils.clamp(0, 1, (progress - 0.78) / 0.18);
+      const copyP = gsap.utils.clamp(0, 1, (wipe - 0.5) / 0.42);
       gsap.set(heroCopy, { opacity: copyP, y: (1 - copyP) * 18 });
 
       const docked = progress > 0.94;
@@ -191,7 +189,7 @@ export function Landing() {
     if (hero && heroPhoto && heroWord && heroCopy && navLogo) {
       if (reduced) {
         hero.classList.add("is-static");
-        heroPhoto.style.clipPath = "none";
+        setCurtain(heroPhoto, 1);
         heroCopy.style.opacity = "1";
         navRef.current?.classList.remove("is-away");
       } else {
@@ -223,13 +221,11 @@ export function Landing() {
       if (reduced || touch) {
         chapters.classList.add("is-static");
         chapterEls.forEach((el) => {
-          el.style.clipPath = "none";
-          const bottle = el.querySelector<HTMLElement>(".chapter-bottle");
-          if (bottle) bottle.style.clipPath = "none";
+          setCurtain(el, 1);
         });
       } else {
         chapterEls.forEach((el, i) => {
-          el.style.clipPath = i === 0 ? "none" : rollerClip(0);
+          setCurtain(el, i === 0 ? 1 : 0);
           const bottle = el.querySelector<HTMLElement>(".chapter-bottle");
           const name = el.querySelector<HTMLElement>(".chapter-name");
           const copy = el.querySelector<HTMLElement>(".chapter-copy");
@@ -261,33 +257,20 @@ export function Landing() {
             duration: 0.72,
             ease: "none",
             onUpdate: () => {
-              el.style.clipPath = state.p >= 1 ? "none" : rollerClip(state.p);
+              setCurtain(el, state.p);
+              const prev = chapterEls[i - 1];
+              if (prev) {
+                gsap.set(prev, {
+                  scale: 1 - state.p * 0.03,
+                  opacity: 1 - state.p * 0.22,
+                });
+              }
+              const reveal = gsap.utils.clamp(0, 1, (state.p - 0.5) / 0.5);
+              if (name) gsap.set(name, { opacity: reveal, y: (1 - reveal) * 22 });
+              if (copy) gsap.set(copy, { opacity: reveal, y: (1 - reveal) * 18 });
+              if (bottle) gsap.set(bottle, { opacity: reveal, y: (1 - reveal) * 24 });
             },
           });
-          tl.to({}, { duration: 0.1 });
-          if (name) {
-            tl.fromTo(
-              name,
-              { y: 28, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.22, ease: "power3.out" },
-            );
-          }
-          if (copy) {
-            tl.fromTo(
-              copy,
-              { y: 22, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.22, ease: "power3.out" },
-              "<0.06",
-            );
-          }
-          if (bottle) {
-            tl.fromTo(
-              bottle,
-              { y: 28, opacity: 0 },
-              { y: 0, opacity: 1, duration: 0.28, ease: "power3.out" },
-              "<0.08",
-            );
-          }
         });
       }
     }

@@ -4,8 +4,8 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { INGREDIENTS, rollerClip } from "@/lib/colours";
-import { prefersReducedMotion } from "@/lib/motion";
+import { INGREDIENTS } from "@/lib/colours";
+import { prefersReducedMotion, setCurtain } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger);
 
@@ -17,18 +17,16 @@ export function HowItWorks() {
 
   useEffect(() => {
     const reduced = prefersReducedMotion();
-    const wipe = wipeRef.current;
-    const pour = pourRef.current;
-    const brush = brushRef.current;
+    const stages = [wipeRef.current, pourRef.current, brushRef.current];
     const triggers: ScrollTrigger[] = [];
 
-    const reveal = (el: HTMLElement | null, from: string) => {
+    stages.forEach((el) => {
       if (!el) return;
       if (reduced) {
-        el.style.clipPath = "none";
+        setCurtain(el, 1);
         return;
       }
-      el.style.clipPath = from;
+      setCurtain(el, 0);
       const state = { p: 0 };
       const tween = gsap.to(state, {
         p: 1,
@@ -37,23 +35,12 @@ export function HowItWorks() {
           trigger: el,
           start: "top 82%",
           end: "top 42%",
-          scrub: 0.55,
+          scrub: 0.7,
         },
-        onUpdate: () => {
-          if (el === pour) {
-            const y = (1 - state.p) * 100;
-            el.style.clipPath = `inset(${y}% 0 0 0)`;
-          } else {
-            el.style.clipPath = rollerClip(state.p);
-          }
-        },
+        onUpdate: () => setCurtain(el, state.p),
       });
       if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
-    };
-
-    reveal(wipe, rollerClip(0));
-    reveal(pour, "inset(100% 0 0 0)");
-    reveal(brush, rollerClip(0));
+    });
 
     const refresh = () => ScrollTrigger.refresh();
     document.fonts.ready.then(refresh);

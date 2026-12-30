@@ -233,11 +233,35 @@ canvas {
   overflow: hidden;
 }
 
+.hero-photo,
+.chapter,
+.how-stage {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 45%,
+    #000 55%,
+    #000 100%
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0%,
+    transparent 45%,
+    #000 55%,
+    #000 100%
+  );
+  -webkit-mask-size: 100% 220%;
+  mask-size: 100% 220%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: 0% 0%;
+  mask-position: 0% 0%;
+}
+
 .hero-photo {
   position: absolute;
   inset: 0;
   z-index: 0;
-  clip-path: inset(100% 0 0 0);
 }
 
 .hero-photo picture,
@@ -310,7 +334,8 @@ canvas {
 }
 
 .hero.is-static .hero-photo {
-  clip-path: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 .hero.is-static .hero-copy {
@@ -351,7 +376,6 @@ canvas {
   align-items: end;
   gap: clamp(1.5rem, 4vw, 4rem);
   padding: 6.5rem var(--pad) 3.4rem;
-  clip-path: inset(0 100% 0 0);
 }
 
 .chapter-bottle {
@@ -398,7 +422,8 @@ canvas {
 }
 
 .chapter:first-child {
-  clip-path: none;
+  mask-position: 0% 100%;
+  -webkit-mask-position: 0% 100%;
 }
 
 .chapter-name {
@@ -439,7 +464,8 @@ canvas {
 .chapters.is-static .chapter {
   position: relative;
   min-height: 100svh;
-  clip-path: none;
+  -webkit-mask-image: none;
+  mask-image: none;
 }
 
 /* Shop */
@@ -1074,12 +1100,10 @@ canvas {
 
   .chapter,
   .chapter-bottle,
-  .how-stage {
-    clip-path: none;
-  }
-
+  .how-stage,
   .hero-photo {
-    clip-path: none;
+    -webkit-mask-image: none;
+    mask-image: none;
   }
 
   .hero-copy {
