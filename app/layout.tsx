@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import { Geist, Instrument_Serif } from "next/font/google";
+import { Fraunces, Geist } from "next/font/google";
 import "./globals.css";
 
-const display = Instrument_Serif({
+const display = Fraunces({
   subsets: ["latin"],
-  weight: "400",
   style: ["normal", "italic"],
+  axes: ["opsz"],
   variable: "--font-display",
   preload: true,
   display: "swap",
@@ -13,6 +13,7 @@ const display = Instrument_Serif({
 
 const sans = Geist({
   subsets: ["latin"],
+  weight: ["400", "500"],
   variable: "--font-sans",
   preload: true,
   display: "swap",

@@ -10,6 +10,13 @@
   --pad: max(var(--edge), calc((100% - var(--content)) / 2));
   --display: var(--font-display), "Times New Roman", serif;
   --sans: var(--font-sans), "Helvetica Neue", sans-serif;
+  --text-xs: 0.8125rem;
+  --text-sm: 1rem;
+  --text-md: clamp(1.125rem, 1.02rem + 0.4vw, 1.35rem);
+  --text-lg: clamp(1.45rem, 1.2rem + 0.9vw, 2.05rem);
+  --text-xl: clamp(2.35rem, 1.7rem + 2.6vw, 4.25rem);
+  --text-2xl: clamp(3.1rem, 2rem + 4.6vw, 6.4rem);
+  --text-3xl: clamp(3.6rem, 2.2rem + 6.4vw, 8.2rem);
 }
 
 *,
@@ -40,11 +47,39 @@ body {
   background: var(--page);
   color: inherit;
   font-family: var(--sans);
+  font-size: var(--text-sm);
   font-weight: 400;
-  letter-spacing: -0.011em;
-  line-height: 1.45;
+  font-synthesis: none;
+  letter-spacing: 0;
+  line-height: 1.5;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
   overflow-x: hidden;
   transition: background-color 0.7s var(--ease-out);
+}
+
+h1,
+h2,
+.chapter-name,
+.hero-tag,
+.finale-title,
+.mix-name,
+.how-label,
+.bottle-name,
+.swatch-name,
+.discovery-title,
+.mix-title,
+.chapter-lines {
+  font-weight: 400;
+  font-optical-sizing: auto;
+  text-wrap: balance;
+}
+
+p,
+.hero-clarity,
+.palette-hint {
+  text-wrap: pretty;
 }
 
 ::selection {
@@ -129,7 +164,7 @@ canvas {
 .nav span,
 .nav button {
   pointer-events: auto;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -215,7 +250,7 @@ canvas {
 
 .loader-word {
   font-family: var(--display);
-  font-size: clamp(2.4rem, 8vw, 5.5rem);
+  font-size: var(--text-2xl);
   letter-spacing: -0.04em;
   opacity: 0;
   transform: translateY(12px);
@@ -314,15 +349,15 @@ canvas {
   max-width: 14ch;
   font-family: var(--display);
   font-style: italic;
-  font-size: clamp(2rem, 4.4vw, 4.2rem);
-  line-height: 0.98;
+  font-size: var(--text-xl);
+  line-height: 1;
   letter-spacing: -0.024em;
 }
 
 .hero-clarity {
   margin: 0;
   max-width: 28ch;
-  font-size: clamp(0.98rem, 1.2vw, 1.2rem);
+  font-size: var(--text-md);
   color: #d8d3ca;
 }
 
@@ -331,7 +366,7 @@ canvas {
   margin-top: 0.4rem;
   border-bottom: 1px solid currentColor;
   padding-bottom: 0.15rem;
-  font-size: 0.82rem;
+  font-size: var(--text-xs);
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
@@ -416,7 +451,7 @@ canvas {
   display: grid;
   gap: 0.28rem;
   margin: 1rem 0 0;
-  font-size: 0.92rem;
+  font-size: var(--text-sm);
   letter-spacing: 0.02em;
 }
 
@@ -433,8 +468,8 @@ canvas {
 .chapter-name {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(3.4rem, 11vw, 9.5rem);
-  line-height: 0.88;
+  font-size: var(--text-3xl);
+  line-height: 0.98;
   letter-spacing: -0.036em;
   max-width: 12ch;
 }
@@ -450,8 +485,8 @@ canvas {
   margin: 0;
   font-family: var(--display);
   font-style: italic;
-  font-size: clamp(1.35rem, 2.3vw, 2.15rem);
-  line-height: 1.2;
+  font-size: var(--text-lg);
+  line-height: 1.15;
   max-width: 18ch;
 }
 
@@ -459,7 +494,7 @@ canvas {
   margin: 0;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.12em;
-  font-size: 0.92rem;
+  font-size: var(--text-sm);
 }
 
 .chapters.is-static .chapters-stage {
@@ -491,9 +526,9 @@ canvas {
 .shop-title {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(2.4rem, 6vw, 5.4rem);
+  font-size: var(--text-xl);
   letter-spacing: -0.035em;
-  line-height: 0.9;
+  line-height: 1;
 }
 
 .shop-size {
@@ -536,9 +571,9 @@ canvas {
 .bottle-name {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(1.45rem, 1.6vw, 1.9rem);
+  font-size: var(--text-lg);
   letter-spacing: -0.03em;
-  line-height: 0.95;
+  line-height: 1.02;
 }
 
 .bottle-meta {
@@ -548,7 +583,7 @@ canvas {
   color: #c9c4bb;
   font-variant-numeric: tabular-nums;
   letter-spacing: 0.04em;
-  font-size: 0.92rem;
+  font-size: var(--text-sm);
 }
 
 .discovery {
@@ -560,7 +595,7 @@ canvas {
 .discovery-title {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(2rem, 4vw, 3.4rem);
+  font-size: var(--text-xl);
   letter-spacing: -0.03em;
 }
 
@@ -596,15 +631,15 @@ canvas {
 .palette-title {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(2.4rem, 6vw, 5.4rem);
+  font-size: var(--text-xl);
   letter-spacing: -0.035em;
-  line-height: 0.9;
+  line-height: 1;
 }
 
 .palette-hint {
   margin: 0;
   color: #c9c4bb;
-  font-size: 0.95rem;
+  font-size: var(--text-sm);
 }
 
 .palette-track {
@@ -666,9 +701,9 @@ canvas {
   z-index: 1;
   padding: 1.2rem 1.15rem 1.3rem;
   font-family: var(--display);
-  font-size: clamp(1.7rem, 2.2vw, 2.3rem);
+  font-size: var(--text-lg);
   letter-spacing: -0.03em;
-  line-height: 0.95;
+  line-height: 1.02;
 }
 
 /* Mix */
@@ -692,9 +727,9 @@ canvas {
 .mix-name {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(2.8rem, 8vw, 7.2rem);
+  font-size: var(--text-2xl);
   letter-spacing: -0.04em;
-  line-height: 0.88;
+  line-height: 0.98;
 }
 
 .mix-meta {
@@ -713,7 +748,7 @@ canvas {
   border: 1px solid currentColor;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 0.78rem;
+  font-size: var(--text-xs);
   width: fit-content;
 }
 
@@ -728,7 +763,7 @@ canvas {
 .mix-title {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(1.8rem, 3vw, 2.6rem);
+  font-size: var(--text-lg);
   letter-spacing: -0.03em;
 }
 
@@ -807,9 +842,9 @@ canvas {
 .how-title {
   margin: 0 0 clamp(2.8rem, 7vh, 5rem);
   font-family: var(--display);
-  font-size: clamp(2.4rem, 6vw, 5.4rem);
+  font-size: var(--text-xl);
   letter-spacing: -0.035em;
-  line-height: 0.9;
+  line-height: 1;
 }
 
 .how-list {
@@ -845,9 +880,9 @@ canvas {
 .how-label {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(1.8rem, 3.4vw, 3.2rem);
+  font-size: var(--text-lg);
   letter-spacing: -0.03em;
-  line-height: 0.95;
+  line-height: 1.02;
 }
 
 /* Finale */
@@ -882,9 +917,9 @@ canvas {
   position: relative;
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(3.2rem, 10vw, 8.6rem);
+  font-size: var(--text-2xl);
   letter-spacing: -0.045em;
-  line-height: 0.86;
+  line-height: 0.98;
   max-width: 10ch;
 }
 
@@ -902,7 +937,7 @@ canvas {
   cursor: pointer;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 0.82rem;
+  font-size: var(--text-xs);
 }
 
 .footer {
@@ -912,7 +947,7 @@ canvas {
   align-items: baseline;
   padding: 1.4rem var(--pad) 1.8rem;
   color: #b7b2a8;
-  font-size: 0.82rem;
+  font-size: var(--text-xs);
 }
 
 .footer span:nth-child(1) { grid-column: 1 / 5; }
@@ -945,14 +980,6 @@ canvas {
     --content: 1680px;
   }
 
-  body {
-    font-size: 1.125rem;
-  }
-
-  .hero-tag {
-    font-size: clamp(3.4rem, 3.6vw, 5.4rem);
-  }
-
   .hero-copy {
     width: min(34vw, 32rem);
     max-width: 42%;
@@ -968,22 +995,6 @@ canvas {
     padding-top: clamp(6.5rem, 11vh, 8rem);
   }
 
-  .chapter-name {
-    font-size: clamp(8rem, 8.4vw, 13rem);
-  }
-
-  .chapter-lines {
-    font-size: clamp(2rem, 1.8vw, 2.8rem);
-  }
-
-  .palette-title,
-  .mix-name,
-  .finale-title,
-  .shop-title,
-  .how-title {
-    font-size: clamp(5rem, 6vw, 9.5rem);
-  }
-
   .swatch {
     width: 26rem;
     height: 40rem;
@@ -993,22 +1004,8 @@ canvas {
     gap: 3.4rem;
   }
 
-  .bottle-name {
-    font-size: 2.15rem;
-  }
-
-  .bottle-meta,
-  .chapter-notes,
-  .mix-notes {
-    font-size: 1.05rem;
-  }
-
   .chapter-bottle {
     width: min(100%, 28rem);
-  }
-
-  .hero-clarity {
-    font-size: 1.35rem;
   }
 }
 
@@ -1088,7 +1085,6 @@ canvas {
 
   .hero-tag {
     max-width: none;
-    font-size: clamp(1.8rem, 8vw, 2.6rem);
   }
 
   .swatch {
