@@ -19,6 +19,7 @@ html {
   background: var(--ink);
   color: var(--paper);
   scroll-behavior: auto;
+  scrollbar-gutter: stable;
 }
 
 html.lenis,

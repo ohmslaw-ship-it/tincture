@@ -80,24 +80,38 @@ export function Landing() {
     const splash = loader.querySelector(".loader-splash");
     const word = loader.querySelector(".loader-word");
     const wipe = loader.querySelector(".loader-wipe");
+    let cancelled = false;
+    let tl: gsap.core.Timeline | null = null;
+    const wordmarkReady = async () => {
+      await document.fonts.ready;
+      for (let i = 0; i < 90; i += 1) {
+        const fitted = document.querySelector<HTMLElement>(".hero-word");
+        if (fitted?.dataset.fitted === "1") return;
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+    };
     gsap.set(drop, { y: "-42vh", scale: 0.7 });
-    const tl = gsap.timeline({
-      defaults: { ease: "power4.out" },
-      onComplete: () => {
-        sessionStorage.setItem(LOADER_KEY, "1");
-        setShowLoader(false);
-        setReady(true);
-      },
+    wordmarkReady().then(() => {
+      if (cancelled) return;
+      tl = gsap.timeline({
+        defaults: { ease: "power4.out" },
+        onComplete: () => {
+          sessionStorage.setItem(LOADER_KEY, "1");
+          setShowLoader(false);
+          setReady(true);
+        },
+      });
+      tl.to(drop, { y: 0, scale: 1, duration: 0.42, ease: "power3.in" })
+        .to(drop, { scaleX: 1.8, scaleY: 0.35, duration: 0.12, ease: "power2.out" })
+        .to(splash, { opacity: 1, scale: 7.5, duration: 0.28 }, "<")
+        .to(drop, { opacity: 0, duration: 0.12 }, "<")
+        .to(word, { opacity: 1, y: 0, duration: 0.32 }, "-=0.08")
+        .to(wipe, { y: "0%", duration: 0.28, ease: "power4.inOut" }, "+=0.08")
+        .to(loader, { yPercent: -100, duration: 0.38, ease: "power4.inOut" });
     });
-    tl.to(drop, { y: 0, scale: 1, duration: 0.42, ease: "power3.in" })
-      .to(drop, { scaleX: 1.8, scaleY: 0.35, duration: 0.12, ease: "power2.out" })
-      .to(splash, { opacity: 1, scale: 7.5, duration: 0.28 }, "<")
-      .to(drop, { opacity: 0, duration: 0.12 }, "<")
-      .to(word, { opacity: 1, y: 0, duration: 0.32 }, "-=0.08")
-      .to(wipe, { y: "0%", duration: 0.28, ease: "power4.inOut" }, "+=0.08")
-      .to(loader, { yPercent: -100, duration: 0.38, ease: "power4.inOut" });
     return () => {
-      tl.kill();
+      cancelled = true;
+      tl?.kill();
     };
   }, [showLoader, reduced]);
 

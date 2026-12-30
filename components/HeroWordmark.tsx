@@ -102,6 +102,7 @@ export function HeroWordmark({ active }: Props) {
     const start = async () => {
       await document.fonts.ready;
       fit();
+      wrap.dataset.fitted = "1";
       if (reduced) draw(0);
       else raf = requestAnimationFrame(draw);
     };
