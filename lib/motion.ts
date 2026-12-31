@@ -15,7 +15,5 @@ export function isNarrow(): boolean {
 
 export function setCurtain(el: HTMLElement, progress: number) {
   const p = Math.max(0, Math.min(1, progress));
-  const position = `0% ${((1 - p) * 100).toFixed(2)}%`;
-  el.style.maskPosition = position;
-  el.style.setProperty("-webkit-mask-position", position);
+  el.style.setProperty("--p", p.toFixed(4));
 }

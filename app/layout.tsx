@@ -20,6 +20,7 @@ const sans = Geist({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://tincture-ebon.vercel.app"),
   title: "Tincture — Small-batch fragrance",
   description:
     "Small-batch fragrance, steeped for months. Five eaux de parfum, bottled by hand.",

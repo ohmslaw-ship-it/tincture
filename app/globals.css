@@ -151,9 +151,15 @@ canvas {
   color: var(--nav-ink, #f2f1ee);
   pointer-events: none;
   transform: translateY(0);
+  opacity: 0;
   transition:
+    opacity 0.45s var(--ease-out),
     transform 0.55s var(--ease-out),
     color 0.35s var(--ease-out);
+}
+
+.nav.is-shown {
+  opacity: 1;
 }
 
 .nav.is-hidden {
@@ -274,26 +280,17 @@ canvas {
 .hero-photo,
 .chapter,
 .how-stage {
+  --p: 0;
   -webkit-mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    transparent 45%,
-    #000 55%,
-    #000 100%
+    to top,
+    #000 calc(var(--p) * 120% - 20%),
+    transparent calc(var(--p) * 120%)
   );
   mask-image: linear-gradient(
-    to bottom,
-    transparent 0%,
-    transparent 45%,
-    #000 55%,
-    #000 100%
+    to top,
+    #000 calc(var(--p) * 120% - 20%),
+    transparent calc(var(--p) * 120%)
   );
-  -webkit-mask-size: 100% 220%;
-  mask-size: 100% 220%;
-  -webkit-mask-repeat: no-repeat;
-  mask-repeat: no-repeat;
-  -webkit-mask-position: 0% 0%;
-  mask-position: 0% 0%;
 }
 
 .hero-photo {
@@ -461,8 +458,11 @@ canvas {
 }
 
 .chapter:first-child {
-  mask-position: 0% 100%;
-  -webkit-mask-position: 0% 100%;
+  --p: 1;
+}
+
+.chapter-main {
+  grid-column: 1 / 8;
 }
 
 .chapter-name {
@@ -1078,9 +1078,10 @@ canvas {
 
   .how-stage,
   .how-label,
+  .chapter-main,
   .chapter-copy,
   .chapter-bottle {
-    grid-column: auto;
+    grid-column: 1 / -1;
   }
 
   .hero-tag {

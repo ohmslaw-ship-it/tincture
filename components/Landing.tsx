@@ -25,6 +25,22 @@ gsap.registerPlugin(ScrollTrigger, SplitText);
 
 const LOADER_KEY = "tincture-loader";
 
+function placeWord(heroWord: HTMLElement) {
+  const hero = heroWord.parentElement;
+  if (!hero) return;
+  heroWord.style.translate = "none";
+  gsap.set(heroWord, {
+    x: 0,
+    y: 0,
+    xPercent: 0,
+    yPercent: 0,
+    scale: 1,
+    transformOrigin: "0 0",
+  });
+  const top = (hero.clientHeight - heroWord.offsetHeight) / 2;
+  heroWord.style.top = `${Math.max(0, top)}px`;
+}
+
 export function Landing() {
   const rootRef = useRef<HTMLDivElement>(null);
   const loaderRef = useRef<HTMLDivElement>(null);
@@ -71,6 +87,25 @@ export function Landing() {
   }, []);
 
   useEffect(() => {
+    let cancelled = false;
+    const settle = async () => {
+      await document.fonts.ready;
+      for (let i = 0; i < 90 && !cancelled; i += 1) {
+        const word = document.querySelector<HTMLElement>(".hero-word");
+        if (word?.dataset.fitted === "1") {
+          placeWord(word);
+          return;
+        }
+        await new Promise((resolve) => requestAnimationFrame(resolve));
+      }
+    };
+    settle();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
     if (!showLoader || reduced) return;
     const loader = loaderRef.current;
     if (!loader) return;
@@ -91,6 +126,8 @@ export function Landing() {
     gsap.set(drop, { y: "-42vh", scale: 0.7 });
     wordmarkReady().then(() => {
       if (cancelled) return;
+      const fitted = document.querySelector<HTMLElement>(".hero-word");
+      if (fitted?.dataset.fitted === "1") placeWord(fitted);
       tl = gsap.timeline({
         defaults: { ease: "power4.out" },
         onComplete: () => {
@@ -140,14 +177,6 @@ export function Landing() {
     let heroDocked = reduced;
     const heroEase = gsap.parseEase("power3.inOut");
 
-    const placeWord = () => {
-      if (!hero || !heroWord) return;
-      gsap.set(heroWord, { x: 0, y: 0, scale: 1 });
-      heroWord.style.translate = "none";
-      const top = (hero.clientHeight - heroWord.offsetHeight) / 2;
-      heroWord.style.top = `${Math.max(0, top)}px`;
-    };
-
     const applyHero = (progress: number) => {
       if (!hero || !heroPhoto || !heroWord || !heroCopy || !navLogo) return;
       const wipe = Math.min(1, progress / 0.7);
@@ -164,13 +193,14 @@ export function Landing() {
         gsap.set(heroWord, { x, y, scale, transformOrigin: "0 0" });
       }
 
-      const copyP = gsap.utils.clamp(0, 1, (wipe - 0.5) / 0.42);
+      const docked = progress > 0.94;
+      const copyP = progress >= 0.98 ? gsap.utils.clamp(0, 1, (progress - 0.98) / 0.02) : 0;
       gsap.set(heroCopy, { opacity: copyP, y: (1 - copyP) * 18 });
 
-      const docked = progress > 0.94;
       const handoff = gsap.utils.clamp(0, 1, (progress - 0.88) / 0.1);
       heroDocked = docked;
       navRef.current?.classList.toggle("is-away", progress < 0.12);
+      navRef.current?.classList.toggle("is-shown", progress >= 0.12);
       navLogo.classList.toggle("is-docking", handoff <= 0);
       navLogo.style.opacity = handoff <= 0 ? "" : String(handoff);
       heroWord.style.opacity = String(1 - handoff);
@@ -179,7 +209,7 @@ export function Landing() {
 
     const measureHero = () => {
       if (!heroWord || !navLogo) return;
-      placeWord();
+      placeWord(heroWord);
       const start = heroWord.getBoundingClientRect();
       const end = navLogo.getBoundingClientRect();
       heroWord.dataset.start = [start.left, start.top, start.width, start.height].join(",");
@@ -192,8 +222,10 @@ export function Landing() {
         setCurtain(heroPhoto, 1);
         heroCopy.style.opacity = "1";
         navRef.current?.classList.remove("is-away");
+        navRef.current?.classList.add("is-shown");
       } else {
         navRef.current?.classList.add("is-away");
+        navRef.current?.classList.remove("is-shown");
         navLogo.classList.add("is-docking");
         heroCopy.style.opacity = "0";
         measureHero();
