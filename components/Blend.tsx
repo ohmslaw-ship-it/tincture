@@ -111,7 +111,7 @@ export function Blend({ onOrder }: { onOrder: () => void }) {
         style={{ color: inkFor(mixed) }}
       >
         <figure className="blend-bottle">
-          <Image src={mixA.image} alt={mixA.name} fill sizes="22vw" />
+          <Image src={mixA.image} alt={mixA.name} width={1600} height={2000} sizes="22vw" />
           <figcaption>{mixA.name}</figcaption>
         </figure>
         <div className="blend-flask" aria-hidden="true">
@@ -142,7 +142,7 @@ export function Blend({ onOrder }: { onOrder: () => void }) {
           <p className="blend-name">{label}</p>
         </div>
         <figure className="blend-bottle">
-          <Image src={mixB.image} alt={mixB.name} fill sizes="22vw" />
+          <Image src={mixB.image} alt={mixB.name} width={1600} height={2000} sizes="22vw" />
           <figcaption>{mixB.name}</figcaption>
         </figure>
       </div>

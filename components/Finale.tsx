@@ -53,7 +53,7 @@ export function Finale({ onOrder }: { onOrder: () => void }) {
       <div className="finale-stage">
         {SCENTS.map((scent) => (
           <div key={scent.id} className="finale-bottle">
-            <Image src={scent.image} alt="" fill sizes="12vw" />
+            <Image src={scent.image} alt="" width={1600} height={2000} sizes="12vw" />
           </div>
         ))}
         <span className="finale-sweep" aria-hidden="true" />

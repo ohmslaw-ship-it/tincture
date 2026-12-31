@@ -2,21 +2,47 @@
 
 import { useEffect, useRef } from "react";
 import Image from "next/image";
+import gsap from "gsap";
+import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SCENTS } from "@/lib/colours";
+import { prefersReducedMotion } from "@/lib/motion";
+
+gsap.registerPlugin(ScrollTrigger);
 
 export function Collection() {
   const ref = useRef<HTMLElement>(null);
 
   useEffect(() => {
+    const root = ref.current;
+    if (!root) return;
     const setWidth = () => {
-      ref.current?.style.setProperty(
-        "--client",
-        `${document.documentElement.clientWidth}px`,
-      );
+      root.style.setProperty("--client", `${document.documentElement.clientWidth}px`);
     };
     setWidth();
     window.addEventListener("resize", setWidth);
-    return () => window.removeEventListener("resize", setWidth);
+    const bits = root.querySelectorAll<HTMLElement>(".collection-head, .collection-card");
+    if (prefersReducedMotion()) {
+      gsap.set(bits, { autoAlpha: 1, y: 0 });
+      return () => window.removeEventListener("resize", setWidth);
+    }
+    gsap.set(bits, { autoAlpha: 0, y: 28 });
+    const tween = gsap.to(bits, {
+      autoAlpha: 1,
+      y: 0,
+      duration: 0.8,
+      stagger: 0.06,
+      ease: "power3.out",
+      scrollTrigger: {
+        trigger: root,
+        start: "top 82%",
+        refreshPriority: -1,
+      },
+    });
+    return () => {
+      window.removeEventListener("resize", setWidth);
+      tween.scrollTrigger?.kill();
+      tween.kill();
+    };
   }, []);
 
   return (
@@ -35,7 +61,8 @@ export function Collection() {
               <Image
                 src={scent.image}
                 alt={`${scent.name} eau de parfum`}
-                fill
+                width={1600}
+                height={2000}
                 sizes="(min-width: 2200px) 18vw, (max-width: 820px) 72vw, 18vw"
                 placeholder="blur"
                 blurDataURL={scent.blur}

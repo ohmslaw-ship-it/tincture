@@ -139,7 +139,6 @@ export function Landing() {
     let lenis: Lenis | null = null;
     let ticker: ((time: number) => void) | null = null;
     const splits: SplitText[] = [];
-    let paintStage = () => {};
 
     if (!reduced) {
       lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
@@ -151,7 +150,8 @@ export function Landing() {
       gsap.ticker.lagSmoothing(0);
     }
 
-      const hero = root.querySelector<HTMLElement>(".hero");
+      const story = root.querySelector<HTMLElement>(".story");
+    const hero = root.querySelector<HTMLElement>(".hero");
     const heroPhoto = root.querySelector<HTMLElement>(".hero-photo");
     const heroWord = root.querySelector<HTMLElement>(".hero-word");
     const heroCopy = root.querySelector<HTMLElement>(".hero-copy");
@@ -198,13 +198,21 @@ export function Landing() {
       heroWord.dataset.end = [end.left, end.top, end.width, end.height].join(",");
     };
 
-    if (hero && heroPhoto && heroWord && heroCopy && navLogo) {
-      if (reduced) {
+    const chapterEls = gsap.utils.toArray<HTMLElement>(".chapter");
+    const chapters = chaptersRef.current;
+    const staticStory = reduced || touch;
+
+    if (hero && heroPhoto && heroWord && heroCopy && navLogo && story && chapters) {
+      if (staticStory) {
+        story.classList.add("is-static");
         hero.classList.add("is-static");
+        chapters.classList.add("is-static");
         setCurtain(heroPhoto, 1);
         heroCopy.style.opacity = "1";
+        chapterEls.forEach((el) => setCurtain(el, 1));
         navRef.current?.classList.remove("is-away");
         navRef.current?.classList.add("is-shown");
+        heroDocked = true;
       } else {
         navRef.current?.classList.add("is-away");
         navRef.current?.classList.remove("is-shown");
@@ -212,125 +220,90 @@ export function Landing() {
         heroCopy.style.opacity = "0";
         measureHero();
         applyHero(0);
-        const heroAnim = () => window.innerHeight * 1.45;
-        const stageScroll = () => {
-          const vh = window.innerHeight;
-          return heroAnim() + vh * 1.05 + vh * 0.5 + 4 * (vh * 0.9 + vh * 0.5) + vh * 1.05;
-        };
-        ScrollTrigger.create({
-          trigger: hero,
-          start: "top top",
-          end: () => `+=${stageScroll()}`,
-          pin: true,
-          scrub: 0.8,
-          anticipatePin: 1,
-          invalidateOnRefresh: true,
-          onRefresh: () => {
-            measureHero();
-            applyHero(gsap.utils.clamp(0, 1, window.scrollY / heroAnim()));
-          },
-          onUpdate: () => {
-            applyHero(gsap.utils.clamp(0, 1, window.scrollY / heroAnim()));
-          },
-        });
-      }
-    }
-
-    const chapterEls = gsap.utils.toArray<HTMLElement>(".chapter");
-    const chapters = chaptersRef.current;
-    if (chapters && chapterEls.length) {
-      if (reduced || touch) {
-        chapters.classList.add("is-static");
-        chapterEls.forEach((el) => {
-          setCurtain(el, 1);
-        });
-      } else {
-        chapters.classList.add("is-live");
-        const stage = chapters.querySelector<HTMLElement>(".chapters-stage");
+        gsap.set(hero, { autoAlpha: 1 });
         chapterEls.forEach((el) => {
           setCurtain(el, 0);
+          gsap.set(el, { autoAlpha: 0 });
           const inner = el.querySelector<HTMLElement>(".chapter-inner");
           if (inner) gsap.set(inner, { opacity: 0, y: 24 });
         });
-        const heroAnim = () => window.innerHeight * 1.45;
-        const rise = () => window.innerHeight * 1.05;
-        const step = () => window.innerHeight * 0.9;
-        const hold = () => window.innerHeight * 0.5;
-        const stageScroll = () =>
-          heroAnim() + rise() + hold() + 4 * (step() + hold()) + rise();
-        const paintChapters = (scroll: number) => {
-          if (stage) {
-            gsap.set(stage, {
-              position: "fixed",
-              top: 0,
-              left: 0,
-              width: "100%",
-              height: "100svh",
-              zIndex: 3,
-            });
-          }
-          let cursor = heroAnim();
-          chapterEls.forEach((el, i) => {
-            const span = i === 0 ? rise() : step();
-            const local = gsap.utils.clamp(0, 1, (scroll - cursor) / span);
-            const started = scroll >= cursor;
-            const p = scroll >= cursor + span ? 1 : started ? local : 0;
-            setCurtain(el, p);
-            const inner = el.querySelector<HTMLElement>(".chapter-inner");
-            const prev = chapterEls[i - 1];
-            const prevInner = prev?.querySelector<HTMLElement>(".chapter-inner");
-            if (inner) {
-              const reveal = gsap.utils.clamp(0, 1, (p - 0.5) / 0.32);
-              gsap.set(inner, { opacity: reveal, y: (1 - reveal) * 24 });
-            }
-            if (prevInner && started) {
-              const fade = gsap.utils.clamp(0, 1, local / 0.15);
-              gsap.set(prevInner, { opacity: 1 - fade, y: 0, scale: 1 - fade * 0.03 });
-            }
-            cursor += span + hold();
-          });
-          const collection = document.getElementById("collection");
-          const paletteStart = stageScroll() - rise();
-          if (collection) {
-            const paletteP = gsap.utils.clamp(0, 1, (scroll - paletteStart) / rise());
-            if (scroll >= paletteStart) {
-              collection.classList.add("is-live");
-              gsap.set(collection, {
-                position: "fixed",
-                top: 0,
-                left: 0,
-                width: "100%",
-                height: "100svh",
-                zIndex: 4,
-              });
-              setCurtain(collection, paletteP);
-            } else {
-              setCurtain(collection, 0);
-            }
-          }
-          if (scroll >= stageScroll() - 2) {
-            if (stage) {
-              stage.style.visibility = "hidden";
-              gsap.set(stage, { clearProps: "position,top,left,width,height,zIndex" });
-            }
-            if (collection) {
-              setCurtain(collection, 1);
-              gsap.set(collection, { clearProps: "position,top,left,width,height,zIndex" });
-            }
-          } else if (stage) {
-            stage.style.visibility = "";
-          }
-        };
-        ScrollTrigger.create({
-          trigger: hero ?? chapters,
-          start: "top top",
-          end: () => `+=${stageScroll()}`,
-          invalidateOnRefresh: true,
-          onUpdate: () => paintChapters(window.scrollY),
-          onRefresh: () => paintChapters(window.scrollY),
+
+        const HERO_UNITS = 1.45;
+        const HERO_HOLD = 0.4;
+        const FIRST_RISE = 1.05;
+        const RISE = 0.9;
+        const HOLD = 0.5;
+        const ranges = chapterEls.map((_, i) => {
+          const rise = i === 0 ? FIRST_RISE : RISE;
+          const start =
+            HERO_UNITS +
+            HERO_HOLD +
+            (i === 0 ? 0 : FIRST_RISE + HOLD + (i - 1) * (RISE + HOLD));
+          return { start, end: start + rise, rise };
         });
-        paintStage = () => paintChapters(window.scrollY);
-        paintChapters(window.scrollY);
+        const STORY_UNITS = ranges[ranges.length - 1].end + HOLD;
+        story.dataset.story = JSON.stringify({
+          units: STORY_UNITS,
+          heroHide: ranges[0].end,
+          chapters: ranges.map((range, i) => ({
+            show: range.start,
+            hide: i === ranges.length - 1 ? STORY_UNITS : ranges[i + 1].end,
+          })),
+        });
+
+        const paintStory = (progress: number) => {
+          const u = gsap.utils.clamp(0, 1, progress) * STORY_UNITS;
+          applyHero(gsap.utils.clamp(0, 1, u / HERO_UNITS));
+          gsap.set(hero, { autoAlpha: u < ranges[0].end ? 1 : 0 });
+
+          chapterEls.forEach((el, i) => {
+            const range = ranges[i];
+            const hideAt = i === chapterEls.length - 1 ? STORY_UNITS + 0.001 : ranges[i + 1].end;
+            const on = u >= range.start && u < hideAt;
+            gsap.set(el, { autoAlpha: on ? 1 : 0 });
+            const curtain =
+              u <= range.start ? 0 : u >= range.end ? 1 : (u - range.start) / range.rise;
+            setCurtain(el, on ? curtain : u >= range.end ? 1 : 0);
+            const inner = el.querySelector<HTMLElement>(".chapter-inner");
+            if (!inner) return;
+            if (!on) {
+              gsap.set(inner, { opacity: 0, y: 24 });
+              return;
+            }
+            if (u < range.end) {
+              const reveal = gsap.utils.clamp(0, 1, (curtain - 0.5) / 0.32);
+              gsap.set(inner, { opacity: reveal, y: (1 - reveal) * 24 });
+              const prevInner = chapterEls[i - 1]?.querySelector<HTMLElement>(".chapter-inner");
+              if (prevInner) {
+                const fade = gsap.utils.clamp(0, 1, curtain / 0.15);
+                gsap.set(prevInner, { opacity: 1 - fade, y: 0 });
+              }
+            } else {
+              gsap.set(inner, { opacity: 1, y: 0 });
+            }
+          });
+        };
+
+        const driver = { p: 0 };
+        let tl: gsap.core.Timeline;
+        tl = gsap.timeline({
+          scrollTrigger: {
+            id: "story",
+            trigger: story,
+            start: "top top",
+            end: () => `+=${window.innerHeight * STORY_UNITS}`,
+            pin: true,
+            scrub: 0.65,
+            invalidateOnRefresh: true,
+            onRefresh: () => {
+              measureHero();
+              paintStory(tl.progress());
+            },
+          },
+          onUpdate: () => paintStory(tl.progress()),
+        });
+        tl.to(driver, { p: 1, duration: 1, ease: "none" });
+        paintStory(0);
       }
     }
 
@@ -338,6 +311,8 @@ export function Landing() {
       const fields = gsap.utils.toArray<HTMLElement>("[data-colour]");
       let colour = "#E0562B";
       fields.forEach((el) => {
+        const style = getComputedStyle(el);
+        if (style.visibility === "hidden" || Number(style.opacity) === 0) return;
         const r = el.getBoundingClientRect();
         if (r.top <= y && r.bottom >= y) colour = el.dataset.colour || colour;
       });
@@ -345,7 +320,6 @@ export function Landing() {
     };
 
     const onSection = () => {
-      paintStage();
       const colour = colourAt(window.innerHeight * 0.45);
       const navColour = colourAt(28);
       document.documentElement.style.setProperty("--cursor", colour);
@@ -362,36 +336,39 @@ export function Landing() {
       ScrollTrigger.sort();
       ScrollTrigger.refresh();
     };
-    document.fonts.ready.then(refresh);
-    const images = Array.from(root.querySelectorAll("img"));
-    let pending = images.filter((img) => !img.complete).length;
-    const onImage = () => {
-      pending -= 1;
-      if (pending <= 0) refresh();
+    let resizeTimer = 0;
+    const onResize = () => {
+      window.clearTimeout(resizeTimer);
+      resizeTimer = window.setTimeout(refresh, 180);
     };
-    images.forEach((img) => {
-      if (!img.complete) img.addEventListener("load", onImage, { once: true });
-    });
-    window.addEventListener("load", refresh);
-    requestAnimationFrame(refresh);
+    let booted = false;
+    const boot = () => {
+      if (booted) return;
+      booted = true;
+      refresh();
+    };
+    const bootWhenReady = () => {
+      document.fonts.ready.then(() => {
+        if (document.readyState === "complete") boot();
+        else window.addEventListener("load", boot, { once: true });
+      });
+    };
+    bootWhenReady();
+    window.addEventListener("resize", onResize);
 
     return () => {
       splits.forEach((s) => s.revert());
       ScrollTrigger.getAll().forEach((trigger) => {
         const el = trigger.trigger;
         if (!(el instanceof Element)) return;
-        if (
-          el.closest(".hero") ||
-          el.closest(".chapters") ||
-          el.closest(".palette") ||
-          el.closest(".finale")
-        ) {
+        if (el.closest(".story") || el.closest(".finale") || el.closest(".how") || el.closest(".discovery") || el.closest(".collection")) {
           trigger.kill();
         }
       });
       window.removeEventListener("scroll", onSection);
-      window.removeEventListener("load", refresh);
-      images.forEach((img) => img.removeEventListener("load", onImage));
+      window.removeEventListener("load", boot);
+      window.removeEventListener("resize", onResize);
+      window.clearTimeout(resizeTimer);
       if (ticker) gsap.ticker.remove(ticker);
       lenis?.destroy();
     };
@@ -511,7 +488,8 @@ export function Landing() {
       </header>
 
       <main id="top">
-        <section className="hero" data-colour="#101214">
+        <div className="story">
+        <section className="hero" data-colour="#101214" data-story-layer="hero">
           <div className="hero-photo">
             <HeroPhoto />
           </div>
@@ -547,6 +525,7 @@ export function Landing() {
               <article
                 key={scent.id}
                 className="chapter"
+                data-story-layer="chapter"
                 data-colour={scent.hex}
                 style={{ background: scent.hex, color: scent.ink }}
               >
@@ -570,7 +549,8 @@ export function Landing() {
                     <Image
                       src={scent.image}
                       alt={`${scent.name} eau de parfum`}
-                      fill
+                      width={1600}
+                      height={2000}
                       sizes="(min-width: 2200px) 34vw, (max-width: 820px) 70vw, 32vw"
                       placeholder="blur"
                       blurDataURL={scent.blur}
@@ -581,6 +561,7 @@ export function Landing() {
             ))}
           </div>
         </section>
+        </div>
 
         <Collection />
 

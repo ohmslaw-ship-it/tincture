@@ -39,7 +39,8 @@ export function Shop() {
               <Image
                 src={scent.image}
                 alt={`${scent.name} ${bottleSize}`}
-                fill
+                width={1600}
+                height={2000}
                 sizes="(min-width: 2200px) 18vw, (max-width: 820px) 46vw, 18vw"
                 placeholder="blur"
                 blurDataURL={scent.blur}

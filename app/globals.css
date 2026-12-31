@@ -275,6 +275,40 @@ canvas {
   transform: translateY(100%);
 }
 
+/* Story stage: hero and chapters share one pinned container. */
+.story {
+  position: relative;
+  height: 100svh;
+  overflow: hidden;
+  background: var(--ink);
+}
+
+.story .hero,
+.story .chapters,
+.story .chapters-stage {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+}
+
+.story .hero { z-index: 1; }
+.story .chapters { z-index: 2; }
+
+.story.is-static {
+  height: auto;
+  overflow: visible;
+}
+
+.story.is-static .hero,
+.story.is-static .chapters,
+.story.is-static .chapters-stage {
+  position: relative;
+  inset: auto;
+  height: auto;
+}
+
+.story.is-static .hero { height: 100svh; }
+
 /* Hero */
 .hero {
   position: relative;
@@ -285,8 +319,7 @@ canvas {
 
 .hero-photo,
 .chapter,
-.how-stage,
-.collection {
+.how-stage {
   --p: 0;
   -webkit-mask-image: linear-gradient(
     to top,
@@ -298,10 +331,6 @@ canvas {
     #000 calc(var(--p) * 120% - 20%),
     transparent calc(var(--p) * 120%)
   );
-}
-
-.collection {
-  --p: 1;
 }
 
 .hero-photo {
@@ -408,26 +437,6 @@ canvas {
   background: var(--ink);
 }
 
-.chapters.is-live {
-  height: 0;
-  overflow: visible;
-  background: transparent;
-}
-
-.palette.is-live,
-.mix.is-live,
-.shop.is-live {
-  background: transparent;
-}
-
-.palette.is-live { z-index: 4; }
-.mix.is-live { z-index: 5; }
-.shop.is-live { z-index: 6; }
-
-.chapters.is-live .chapters-stage,
-.palette.is-live .palette-pin {
-  background: transparent;
-}
 
 .chapters-stage {
   position: relative;
@@ -461,6 +470,8 @@ canvas {
 
 .chapter-bottle img,
 .how-stage img {
+  width: 100%;
+  height: 100%;
   object-fit: cover;
 }
 
@@ -598,6 +609,8 @@ canvas {
 }
 
 .collection-photo img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
@@ -709,7 +722,11 @@ canvas {
   height: clamp(18rem, 42vh, 28rem);
 }
 
-.blend-bottle img { object-fit: contain; }
+.blend-bottle img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
 
 .blend-bottle figcaption {
   position: absolute;
@@ -872,6 +889,8 @@ canvas {
 }
 
 .bottle-photo img {
+  width: 100%;
+  height: 100%;
   object-fit: contain;
   transform: scale(1);
   transition: transform 0.55s var(--ease-out);
@@ -1056,7 +1075,12 @@ canvas {
   height: 100%;
 }
 
-.finale-bottle img { object-fit: contain; object-position: center bottom; }
+.finale-bottle img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+}
 
 .finale-sweep {
   position: absolute;
@@ -1280,8 +1304,7 @@ canvas {
   .chapter,
   .chapter-bottle,
   .how-stage,
-  .hero-photo,
-  .collection {
+  .hero-photo {
     -webkit-mask-image: none;
     mask-image: none;
   }

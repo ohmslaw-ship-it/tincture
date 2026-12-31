@@ -105,7 +105,8 @@ export function HowItWorks() {
               <Image
                 src={step.image.src}
                 alt={step.alt}
-                fill
+                width={1800}
+                height={1200}
                 sizes="(min-width: 2200px) 28vw, (max-width: 820px) 100vw, 30vw"
                 placeholder="blur"
                 blurDataURL={step.image.blur}
