@@ -1325,3 +1325,7 @@ canvas {
     transition: none;
   }
 }
+
+.story .chapters,
+.story .chapters-stage { background: transparent; pointer-events: none; }
+.story .chapter { pointer-events: auto; }
