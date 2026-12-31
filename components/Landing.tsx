@@ -9,16 +9,12 @@ import { SplitText } from "gsap/SplitText";
 import Lenis from "lenis";
 import { HeroWordmark } from "@/components/HeroWordmark";
 import { HowItWorks } from "@/components/HowItWorks";
-import {
-  BOTTLE_PRICES,
-  INK,
-  SCENTS,
-  blendName,
-  blendNotes,
-  inkFor,
-  mixHex,
-  type Scent,
-} from "@/lib/colours";
+import { Collection } from "@/components/Collection";
+import { Blend } from "@/components/Blend";
+import { Shop } from "@/components/Shop";
+import { Discovery } from "@/components/Discovery";
+import { Finale } from "@/components/Finale";
+import { SCENTS, inkFor } from "@/lib/colours";
 import { isCoarsePointer, isNarrow, prefersReducedMotion, setCurtain } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -48,30 +44,15 @@ export function Landing() {
   const clarityRef = useRef<HTMLParagraphElement>(null);
   const navRef = useRef<HTMLElement>(null);
   const chaptersRef = useRef<HTMLElement>(null);
-  const paletteRef = useRef<HTMLElement>(null);
-  const trackRef = useRef<HTMLDivElement>(null);
-  const mixFieldRef = useRef<HTMLDivElement>(null);
-  const brushRef = useRef<SVGPathElement>(null);
-  const ctaRef = useRef<HTMLButtonElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
-  const paletteTriggerRef = useRef<ScrollTrigger | null>(null);
 
   const [ready, setReady] = useState(false);
   const [showLoader, setShowLoader] = useState(true);
   const [reduced, setReduced] = useState(false);
   const [touch, setTouch] = useState(false);
-  const [mixA, setMixA] = useState<Scent>(SCENTS[0]);
-  const [mixB, setMixB] = useState<Scent>(SCENTS[1]);
-  const [mixT, setMixT] = useState(0.5);
   const [cursorOn, setCursorOn] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [bottleSize, setBottleSize] = useState<"50ml" | "100ml">("50ml");
   const menuOpenRef = useRef(false);
-
-  const mixed = mixHex(mixA.hex, mixB.hex, mixT);
-  const mixedInk = inkFor(mixed);
-  const mixedName = blendName(mixA, mixB, mixT);
-  const notes = blendNotes(mixA, mixB);
 
   useEffect(() => {
     const motionOff = prefersReducedMotion();
@@ -308,13 +289,13 @@ export function Landing() {
             }
             cursor += span + hold();
           });
-          const palettePin = paletteRef.current?.querySelector<HTMLElement>(".palette-pin");
+          const collection = document.getElementById("collection");
           const paletteStart = stageScroll() - rise();
-          if (palettePin) {
+          if (collection) {
             const paletteP = gsap.utils.clamp(0, 1, (scroll - paletteStart) / rise());
             if (scroll >= paletteStart) {
-              paletteRef.current?.classList.add("is-live");
-              gsap.set(palettePin, {
+              collection.classList.add("is-live");
+              gsap.set(collection, {
                 position: "fixed",
                 top: 0,
                 left: 0,
@@ -322,17 +303,22 @@ export function Landing() {
                 height: "100svh",
                 zIndex: 4,
               });
-              setCurtain(palettePin, paletteP);
+              setCurtain(collection, paletteP);
             } else {
-              setCurtain(palettePin, 0);
+              setCurtain(collection, 0);
             }
           }
           if (scroll >= stageScroll() - 2) {
-            if (stage) gsap.set(stage, { clearProps: "position,top,left,width,height,zIndex" });
-            if (palettePin) {
-              setCurtain(palettePin, 1);
-              gsap.set(palettePin, { clearProps: "position,top,left,width,height,zIndex" });
+            if (stage) {
+              stage.style.visibility = "hidden";
+              gsap.set(stage, { clearProps: "position,top,left,width,height,zIndex" });
             }
+            if (collection) {
+              setCurtain(collection, 1);
+              gsap.set(collection, { clearProps: "position,top,left,width,height,zIndex" });
+            }
+          } else if (stage) {
+            stage.style.visibility = "";
           }
         };
         ScrollTrigger.create({
@@ -348,46 +334,6 @@ export function Landing() {
       }
     }
 
-    const palette = paletteRef.current;
-    const track = trackRef.current;
-    let paletteTrigger: ScrollTrigger | null = null;
-    if (palette && track && !reduced && !touch) {
-      const getMax = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
-      const tween = gsap.to(track, {
-        x: () => -getMax(),
-        ease: "none",
-        scrollTrigger: {
-          trigger: palette,
-          start: "top top",
-          end: () => `+=${getMax() + window.innerHeight * 0.35}`,
-          pin: true,
-          scrub: 0.7,
-          invalidateOnRefresh: true,
-        },
-      });
-      paletteTrigger = tween.scrollTrigger ?? null;
-    }
-    paletteTriggerRef.current = paletteTrigger;
-
-    const brush = brushRef.current;
-    if (brush) {
-      const length = brush.getTotalLength();
-      gsap.set(brush, { strokeDasharray: length, strokeDashoffset: reduced ? 0 : length });
-      if (!reduced) {
-        gsap.to(brush, {
-          strokeDashoffset: 0,
-          ease: "power2.out",
-          scrollTrigger: {
-            trigger: ".finale",
-            start: "top 70%",
-            end: "top 20%",
-            scrub: 0.6,
-            refreshPriority: -1,
-          },
-        });
-      }
-    }
-
     const colourAt = (y: number) => {
       const fields = gsap.utils.toArray<HTMLElement>("[data-colour]");
       let colour = "#E0562B";
@@ -398,7 +344,6 @@ export function Landing() {
       return colour;
     };
 
-    let lastY = window.scrollY;
     const onSection = () => {
       paintStage();
       const colour = colourAt(window.innerHeight * 0.45);
@@ -407,14 +352,8 @@ export function Landing() {
       document.documentElement.style.setProperty("--nav-ink", inkFor(navColour));
 
       const nav = navRef.current;
-      const y = window.scrollY;
-      if (nav && !menuOpenRef.current && heroDocked) {
-        if (y > lastY + 6 && y > 90) nav.classList.add("is-hidden");
-        else if (y < lastY - 6) nav.classList.remove("is-hidden");
-      } else if (nav && !heroDocked) {
-        nav.classList.remove("is-hidden");
-      }
-      lastY = y;
+      if (nav && heroDocked) nav.classList.add("is-bar");
+      else nav?.classList.remove("is-bar");
     };
     window.addEventListener("scroll", onSection, { passive: true });
     onSection();
@@ -476,125 +415,6 @@ export function Landing() {
       window.removeEventListener("pointermove", move);
     };
   }, [cursorOn]);
-
-  useEffect(() => {
-    const track = trackRef.current;
-    if (!track) return;
-    let dragging = false;
-    let startX = 0;
-    let startTx = 0;
-    let lastX = 0;
-    let lastT = 0;
-    let vx = 0;
-
-    const currentX = () => Number(gsap.getProperty(track, "x")) || 0;
-    const maxX = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
-
-    const down = (e: PointerEvent) => {
-      if (touch) return;
-      dragging = true;
-      track.classList.add("is-dragging");
-      startX = e.clientX;
-      startTx = currentX();
-      lastX = e.clientX;
-      lastT = performance.now();
-      vx = 0;
-      paletteTriggerRef.current?.disable(false);
-      track.setPointerCapture(e.pointerId);
-    };
-    const move = (e: PointerEvent) => {
-      if (!dragging) return;
-      const now = performance.now();
-      const dx = e.clientX - lastX;
-      vx = dx / Math.max(16, now - lastT);
-      lastX = e.clientX;
-      lastT = now;
-      const next = Math.min(0, Math.max(-maxX(), startTx + (e.clientX - startX)));
-      gsap.set(track, { x: next });
-    };
-    const up = () => {
-      if (!dragging) return;
-      dragging = false;
-      track.classList.remove("is-dragging");
-      const projected = currentX() + vx * 240;
-      const next = Math.min(0, Math.max(-maxX(), projected));
-      gsap.to(track, {
-        x: next,
-        duration: 0.9,
-        ease: "power4.out",
-        onComplete: () => {
-          paletteTriggerRef.current?.enable();
-        },
-      });
-    };
-
-    track.addEventListener("pointerdown", down);
-    track.addEventListener("pointermove", move);
-    track.addEventListener("pointerup", up);
-    track.addEventListener("pointercancel", up);
-    return () => {
-      track.removeEventListener("pointerdown", down);
-      track.removeEventListener("pointermove", move);
-      track.removeEventListener("pointerup", up);
-      track.removeEventListener("pointercancel", up);
-    };
-  }, [touch, ready]);
-
-  useEffect(() => {
-    const field = mixFieldRef.current;
-    if (!field) return;
-    let active = false;
-    const setFromX = (clientX: number) => {
-      const r = field.getBoundingClientRect();
-      setMixT(Math.max(0, Math.min(1, (clientX - r.left) / r.width)));
-    };
-    const down = (e: PointerEvent) => {
-      active = true;
-      field.setPointerCapture(e.pointerId);
-      setFromX(e.clientX);
-    };
-    const move = (e: PointerEvent) => {
-      if (!active) return;
-      setFromX(e.clientX);
-    };
-    const up = () => {
-      active = false;
-    };
-    field.addEventListener("pointerdown", down);
-    field.addEventListener("pointermove", move);
-    field.addEventListener("pointerup", up);
-    return () => {
-      field.removeEventListener("pointerdown", down);
-      field.removeEventListener("pointermove", move);
-      field.removeEventListener("pointerup", up);
-    };
-  }, []);
-
-  useEffect(() => {
-    const btn = ctaRef.current;
-    if (!btn || reduced || touch) return;
-    const xTo = gsap.quickTo(btn, "x", { duration: 0.45, ease: "power3.out" });
-    const yTo = gsap.quickTo(btn, "y", { duration: 0.45, ease: "power3.out" });
-    const move = (e: PointerEvent) => {
-      const r = btn.getBoundingClientRect();
-      const dx = e.clientX - (r.left + r.width / 2);
-      const dy = e.clientY - (r.top + r.height / 2);
-      const dist = Math.hypot(dx, dy);
-      if (dist < 108) {
-        xTo(dx * 0.14);
-        yTo(dy * 0.14);
-      } else {
-        xTo(0);
-        yTo(0);
-      }
-    };
-    window.addEventListener("pointermove", move);
-    return () => window.removeEventListener("pointermove", move);
-  }, [reduced, touch, ready]);
-
-  const tintPage = (hex: string | null) => {
-    document.body.style.background = hex ?? INK;
-  };
 
   const scrollTo = (id: string) => {
     setMenuOpen(false);
@@ -762,176 +582,18 @@ export function Landing() {
           </div>
         </section>
 
-        <section id="collection" ref={paletteRef} className="palette" data-colour="#101214">
-          <div className="palette-pin">
-            <div className="palette-head">
-              <h2 className="palette-title">The collection</h2>
-              <p className="palette-hint">Drag the strip. Rest on a scent.</p>
-            </div>
-            <div ref={trackRef} className="palette-track">
-              {SCENTS.map((scent) => (
-                <button
-                  key={scent.id}
-                  type="button"
-                  className="swatch"
-                  style={{ background: scent.hex, color: scent.ink }}
-                  onMouseEnter={() => tintPage(scent.hex)}
-                  onMouseLeave={() => tintPage(null)}
-                  onFocus={() => tintPage(scent.hex)}
-                  onBlur={() => tintPage(null)}
-                >
-                  <span className="swatch-photo">
-                    <Image
-                      src={scent.image}
-                      alt=""
-                      fill
-                      sizes="(min-width: 2200px) 26rem, (max-width: 820px) 72vw, 28vw"
-                      placeholder="blur"
-                      blurDataURL={scent.blur}
-                    />
-                  </span>
-                  <span className="swatch-name">{scent.name}</span>
-                </button>
-              ))}
-            </div>
-          </div>
-        </section>
+        <Collection />
 
-        <section id="blend" className="mix" data-colour={mixed}>
-          <div
-            ref={mixFieldRef}
-            className="mix-field"
-            style={{ background: mixed, color: mixedInk }}
-          >
-            <h2 className="mix-name">{mixedName}</h2>
-            <div className="mix-notes">
-              <p>Top — {notes.top}</p>
-              <p>Heart — {notes.heart}</p>
-              <p>Base — {notes.base}</p>
-            </div>
-            <div className="mix-meta">
-              <span>
-                {mixA.name} · {mixB.name}
-              </span>
-              <span>{mixed}</span>
-            </div>
-            <a
-              className="mix-order"
-              href="#shop"
-              onPointerDown={(e) => e.stopPropagation()}
-              onClick={(e) => {
-                e.preventDefault();
-                scrollTo("shop");
-              }}
-            >
-              Order this blend
-            </a>
-          </div>
-          <div className="mix-controls">
-            <h2 className="mix-title">Blend your own</h2>
-            <div className="mix-picks" role="group" aria-label="Choose two scents">
-              {SCENTS.map((scent) => {
-                const pressed = scent.id === mixA.id || scent.id === mixB.id;
-                return (
-                  <button
-                    key={scent.id}
-                    type="button"
-                    className="mix-pick"
-                    aria-pressed={pressed}
-                    onClick={() => {
-                      if (scent.id === mixA.id || scent.id === mixB.id) return;
-                      setMixA(mixB);
-                      setMixB(scent);
-                    }}
-                  >
-                    <span className="mix-dot" style={{ background: scent.hex }} />
-                    {scent.name}
-                  </button>
-                );
-              })}
-            </div>
-            <div className="mix-slider-row">
-              <span>{mixA.name}</span>
-              <input
-                className="mix-slider"
-                type="range"
-                min={0}
-                max={100}
-                value={Math.round(mixT * 100)}
-                aria-label="Blend ratio"
-                onChange={(e) => setMixT(Number(e.target.value) / 100)}
-              />
-              <span>{mixB.name}</span>
-            </div>
-          </div>
-        </section>
+        <Blend onOrder={() => scrollTo("shop")} />
 
-        <section id="shop" className="shop" data-colour="#101214">
-          <div className="shop-head">
-            <h2 className="shop-title">Bottled by hand.</h2>
-            <div className="shop-size" role="group" aria-label="Bottle size">
-              <button
-                type="button"
-                aria-pressed={bottleSize === "50ml"}
-                onClick={() => setBottleSize("50ml")}
-              >
-                50ml
-              </button>
-              <button
-                type="button"
-                aria-pressed={bottleSize === "100ml"}
-                onClick={() => setBottleSize("100ml")}
-              >
-                100ml
-              </button>
-            </div>
-          </div>
-          <div className="bottle-row">
-            {SCENTS.map((scent) => (
-              <article key={scent.id} className="bottle-card">
-                <div className="bottle-photo" style={{ background: scent.hex }}>
-                  <Image
-                    src={scent.image}
-                    alt={`${scent.name} ${bottleSize}`}
-                    fill
-                    sizes="(min-width: 2200px) 18vw, (max-width: 820px) 46vw, 18vw"
-                    placeholder="blur"
-                    blurDataURL={scent.blur}
-                  />
-                </div>
-                <h3 className="bottle-name">{scent.name}</h3>
-                <p className="bottle-meta">
-                  <span>{bottleSize}</span>
-                  <span>{BOTTLE_PRICES[bottleSize]}</span>
-                </p>
-              </article>
-            ))}
-          </div>
-          <div id="discovery" className="discovery">
-            <h3 className="discovery-title">Discovery set</h3>
-            <p className="discovery-copy">Five scents, 2ml each. ₹1,200.</p>
-          </div>
-        </section>
+        <Shop />
 
         <HowItWorks />
 
-        <section className="finale" data-colour="#E0562B">
-          <svg className="brush" viewBox="0 0 1200 420" aria-hidden="true">
-            <path
-              ref={brushRef}
-              d="M40 250 C 180 80, 320 340, 470 190 S 760 60, 900 210 S 1080 340, 1160 160"
-            />
-          </svg>
-          <h2 className="finale-title">Find your scent.</h2>
-          <button
-            ref={ctaRef}
-            type="button"
-            className="finale-cta"
-            onClick={() => scrollTo("discovery")}
-          >
-            Order a discovery set
-          </button>
-        </section>
+        <Discovery onOrder={() => scrollTo("discovery")} />
+
+        <Finale onOrder={() => scrollTo("discovery")} />
+
       </main>
 
       <footer className="footer">
