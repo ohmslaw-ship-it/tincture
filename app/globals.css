@@ -7,7 +7,7 @@
   --content: 1440px;
   --gutter: clamp(1rem, 1.4vw, 1.5rem);
   --edge: clamp(1.25rem, 4vw, 3.25rem);
-  --pad: max(var(--edge), calc((100% - var(--content)) / 2));
+  --pad: max(var(--edge), calc((100vw - var(--content)) / 2));
   --display: var(--font-display), "Times New Roman", serif;
   --sans: var(--font-sans), "Helvetica Neue", sans-serif;
   --text-xs: 0.8125rem;
@@ -279,7 +279,10 @@ canvas {
 
 .hero-photo,
 .chapter,
-.how-stage {
+.how-stage,
+.palette-pin,
+.mix,
+.shop {
   --p: 0;
   -webkit-mask-image: linear-gradient(
     to top,
@@ -291,6 +294,12 @@ canvas {
     #000 calc(var(--p) * 120% - 20%),
     transparent calc(var(--p) * 120%)
   );
+}
+
+.palette-pin,
+.mix,
+.shop {
+  --p: 1;
 }
 
 .hero-photo {
@@ -397,6 +406,27 @@ canvas {
   background: var(--ink);
 }
 
+.chapters.is-live {
+  height: 0;
+  overflow: visible;
+  background: transparent;
+}
+
+.palette.is-live,
+.mix.is-live,
+.shop.is-live {
+  background: transparent;
+}
+
+.palette.is-live { z-index: 4; }
+.mix.is-live { z-index: 5; }
+.shop.is-live { z-index: 6; }
+
+.chapters.is-live .chapters-stage,
+.palette.is-live .palette-pin {
+  background: transparent;
+}
+
 .chapters-stage {
   position: relative;
   height: 100svh;
@@ -406,10 +436,14 @@ canvas {
 .chapter {
   position: absolute;
   inset: 0;
+}
+
+.chapter-inner {
   display: grid;
   grid-template-columns: repeat(12, minmax(0, 1fr));
   column-gap: var(--gutter);
-  align-items: end;
+  align-items: center;
+  height: 100%;
   padding: 6.5rem var(--pad) 3.4rem;
 }
 
@@ -458,7 +492,7 @@ canvas {
 }
 
 .chapter:first-child {
-  --p: 1;
+  --p: 0;
 }
 
 .chapter-main {
@@ -468,10 +502,11 @@ canvas {
 .chapter-name {
   margin: 0;
   font-family: var(--display);
-  font-size: var(--text-3xl);
+  font-size: clamp(2.5rem, 4.4vw, 6.4rem);
   line-height: 0.98;
   letter-spacing: -0.036em;
-  max-width: 12ch;
+  max-width: none;
+  white-space: nowrap;
 }
 
 .chapter-copy {
@@ -487,7 +522,7 @@ canvas {
   font-style: italic;
   font-size: var(--text-lg);
   line-height: 1.15;
-  max-width: 18ch;
+  max-width: 28ch;
 }
 
 .chapter-hex {
@@ -614,6 +649,7 @@ canvas {
 .palette-pin {
   min-height: 100svh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   align-content: center;
   gap: 2.2rem;
   padding: 6rem 0 3rem;
@@ -621,6 +657,7 @@ canvas {
 }
 
 .palette-head {
+  min-width: 0;
   padding: 0 var(--pad);
   display: flex;
   justify-content: space-between;
@@ -1005,7 +1042,7 @@ canvas {
   }
 
   .chapter-bottle {
-    width: min(100%, 28rem);
+    width: min(100%, 34rem);
   }
 }
 
@@ -1056,9 +1093,13 @@ canvas {
     width: min(88vw, 24rem);
   }
 
-  .chapter {
+  .chapter-inner {
     grid-template-columns: 1fr;
-    align-content: end;
+    align-content: center;
+  }
+
+  .chapter-name {
+    white-space: normal;
   }
 
   .chapter-bottle {
@@ -1131,7 +1172,10 @@ canvas {
   .chapter,
   .chapter-bottle,
   .how-stage,
-  .hero-photo {
+  .hero-photo,
+  .palette-pin,
+  .mix,
+  .shop {
     -webkit-mask-image: none;
     mask-image: none;
   }

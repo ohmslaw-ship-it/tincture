@@ -158,6 +158,7 @@ export function Landing() {
     let lenis: Lenis | null = null;
     let ticker: ((time: number) => void) | null = null;
     const splits: SplitText[] = [];
+    let paintStage = () => {};
 
     if (!reduced) {
       lenis = new Lenis({ lerp: 0.085, smoothWheel: true });
@@ -179,10 +180,10 @@ export function Landing() {
 
     const applyHero = (progress: number) => {
       if (!hero || !heroPhoto || !heroWord || !heroCopy || !navLogo) return;
-      const wipe = Math.min(1, progress / 0.7);
+      const wipe = Math.min(1, progress / 0.38);
       setCurtain(heroPhoto, wipe);
 
-      const travel = gsap.utils.clamp(0, 1, (progress - 0.04) / 0.74);
+      const travel = gsap.utils.clamp(0, 1, (progress - 0.2) / 0.32);
       const eased = heroEase(travel);
       const start = heroWord.dataset.start?.split(",").map(Number);
       const end = heroWord.dataset.end?.split(",").map(Number);
@@ -193,11 +194,11 @@ export function Landing() {
         gsap.set(heroWord, { x, y, scale, transformOrigin: "0 0" });
       }
 
-      const docked = progress > 0.94;
-      const copyP = progress >= 0.98 ? gsap.utils.clamp(0, 1, (progress - 0.98) / 0.02) : 0;
+      const handoff = gsap.utils.clamp(0, 1, (progress - 0.48) / 0.1);
+      const docked = handoff >= 1;
+      const copyP = docked ? gsap.utils.clamp(0, 1, (progress - 0.58) / 0.12) : 0;
       gsap.set(heroCopy, { opacity: copyP, y: (1 - copyP) * 18 });
 
-      const handoff = gsap.utils.clamp(0, 1, (progress - 0.88) / 0.1);
       heroDocked = docked;
       navRef.current?.classList.toggle("is-away", progress < 0.12);
       navRef.current?.classList.toggle("is-shown", progress >= 0.12);
@@ -230,19 +231,26 @@ export function Landing() {
         heroCopy.style.opacity = "0";
         measureHero();
         applyHero(0);
+        const heroAnim = () => window.innerHeight * 1.45;
+        const stageScroll = () => {
+          const vh = window.innerHeight;
+          return heroAnim() + vh * 1.05 + vh * 0.5 + 4 * (vh * 0.9 + vh * 0.5) + vh * 1.05;
+        };
         ScrollTrigger.create({
           trigger: hero,
           start: "top top",
-          end: () => `+=${window.innerHeight * 1.1}`,
+          end: () => `+=${stageScroll()}`,
           pin: true,
           scrub: 0.8,
           anticipatePin: 1,
           invalidateOnRefresh: true,
-          onRefresh: (self) => {
+          onRefresh: () => {
             measureHero();
-            applyHero(self.progress);
+            applyHero(gsap.utils.clamp(0, 1, window.scrollY / heroAnim()));
           },
-          onUpdate: (self) => applyHero(self.progress),
+          onUpdate: () => {
+            applyHero(gsap.utils.clamp(0, 1, window.scrollY / heroAnim()));
+          },
         });
       }
     }
@@ -256,54 +264,87 @@ export function Landing() {
           setCurtain(el, 1);
         });
       } else {
-        chapterEls.forEach((el, i) => {
-          setCurtain(el, i === 0 ? 1 : 0);
-          const bottle = el.querySelector<HTMLElement>(".chapter-bottle");
-          const name = el.querySelector<HTMLElement>(".chapter-name");
-          const copy = el.querySelector<HTMLElement>(".chapter-copy");
-          if (i > 0) {
-            if (bottle) gsap.set(bottle, { opacity: 0, y: 28 });
-            if (name) gsap.set(name, { opacity: 0, y: 28 });
-            if (copy) gsap.set(copy, { opacity: 0, y: 22 });
+        chapters.classList.add("is-live");
+        const stage = chapters.querySelector<HTMLElement>(".chapters-stage");
+        chapterEls.forEach((el) => {
+          setCurtain(el, 0);
+          const inner = el.querySelector<HTMLElement>(".chapter-inner");
+          if (inner) gsap.set(inner, { opacity: 0, y: 24 });
+        });
+        const heroAnim = () => window.innerHeight * 1.45;
+        const rise = () => window.innerHeight * 1.05;
+        const step = () => window.innerHeight * 0.9;
+        const hold = () => window.innerHeight * 0.5;
+        const stageScroll = () =>
+          heroAnim() + rise() + hold() + 4 * (step() + hold()) + rise();
+        const paintChapters = (scroll: number) => {
+          if (stage) {
+            gsap.set(stage, {
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "100%",
+              height: "100svh",
+              zIndex: 3,
+            });
           }
-        });
-        const tl = gsap.timeline({
-          scrollTrigger: {
-            trigger: chapters,
-            start: "top top",
-            end: () => `+=${window.innerHeight * 1.15 * chapterEls.length}`,
-            pin: true,
-            scrub: 0.7,
-            anticipatePin: 1,
-          },
-        });
-        tl.to({}, { duration: 0.28 });
-        chapterEls.forEach((el, i) => {
-          if (i === 0) return;
-          const state = { p: 0 };
-          const bottle = el.querySelector<HTMLElement>(".chapter-bottle");
-          const name = el.querySelector<HTMLElement>(".chapter-name");
-          const copy = el.querySelector<HTMLElement>(".chapter-copy");
-          tl.to(state, {
-            p: 1,
-            duration: 0.72,
-            ease: "none",
-            onUpdate: () => {
-              setCurtain(el, state.p);
-              const prev = chapterEls[i - 1];
-              if (prev) {
-                gsap.set(prev, {
-                  scale: 1 - state.p * 0.03,
-                  opacity: 1 - state.p * 0.22,
-                });
-              }
-              const reveal = gsap.utils.clamp(0, 1, (state.p - 0.5) / 0.5);
-              if (name) gsap.set(name, { opacity: reveal, y: (1 - reveal) * 22 });
-              if (copy) gsap.set(copy, { opacity: reveal, y: (1 - reveal) * 18 });
-              if (bottle) gsap.set(bottle, { opacity: reveal, y: (1 - reveal) * 24 });
-            },
+          let cursor = heroAnim();
+          chapterEls.forEach((el, i) => {
+            const span = i === 0 ? rise() : step();
+            const local = gsap.utils.clamp(0, 1, (scroll - cursor) / span);
+            const started = scroll >= cursor;
+            const p = scroll >= cursor + span ? 1 : started ? local : 0;
+            setCurtain(el, p);
+            const inner = el.querySelector<HTMLElement>(".chapter-inner");
+            const prev = chapterEls[i - 1];
+            const prevInner = prev?.querySelector<HTMLElement>(".chapter-inner");
+            if (inner) {
+              const reveal = gsap.utils.clamp(0, 1, (p - 0.5) / 0.32);
+              gsap.set(inner, { opacity: reveal, y: (1 - reveal) * 24 });
+            }
+            if (prevInner && started) {
+              const fade = gsap.utils.clamp(0, 1, local / 0.15);
+              gsap.set(prevInner, { opacity: 1 - fade, y: 0, scale: 1 - fade * 0.03 });
+            }
+            cursor += span + hold();
           });
+          const palettePin = paletteRef.current?.querySelector<HTMLElement>(".palette-pin");
+          const paletteStart = stageScroll() - rise();
+          if (palettePin) {
+            const paletteP = gsap.utils.clamp(0, 1, (scroll - paletteStart) / rise());
+            if (scroll >= paletteStart) {
+              paletteRef.current?.classList.add("is-live");
+              gsap.set(palettePin, {
+                position: "fixed",
+                top: 0,
+                left: 0,
+                width: "100%",
+                height: "100svh",
+                zIndex: 4,
+              });
+              setCurtain(palettePin, paletteP);
+            } else {
+              setCurtain(palettePin, 0);
+            }
+          }
+          if (scroll >= stageScroll() - 2) {
+            if (stage) gsap.set(stage, { clearProps: "position,top,left,width,height,zIndex" });
+            if (palettePin) {
+              setCurtain(palettePin, 1);
+              gsap.set(palettePin, { clearProps: "position,top,left,width,height,zIndex" });
+            }
+          }
+        };
+        ScrollTrigger.create({
+          trigger: hero ?? chapters,
+          start: "top top",
+          end: () => `+=${stageScroll()}`,
+          invalidateOnRefresh: true,
+          onUpdate: () => paintChapters(window.scrollY),
+          onRefresh: () => paintChapters(window.scrollY),
         });
+        paintStage = () => paintChapters(window.scrollY);
+        paintChapters(window.scrollY);
       }
     }
 
@@ -311,7 +352,7 @@ export function Landing() {
     const track = trackRef.current;
     let paletteTrigger: ScrollTrigger | null = null;
     if (palette && track && !reduced && !touch) {
-      const getMax = () => Math.max(0, track.scrollWidth - window.innerWidth);
+      const getMax = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
       const tween = gsap.to(track, {
         x: () => -getMax(),
         ease: "none",
@@ -341,6 +382,7 @@ export function Landing() {
             start: "top 70%",
             end: "top 20%",
             scrub: 0.6,
+            refreshPriority: -1,
           },
         });
       }
@@ -358,6 +400,7 @@ export function Landing() {
 
     let lastY = window.scrollY;
     const onSection = () => {
+      paintStage();
       const colour = colourAt(window.innerHeight * 0.45);
       const navColour = colourAt(28);
       document.documentElement.style.setProperty("--cursor", colour);
@@ -376,7 +419,10 @@ export function Landing() {
     window.addEventListener("scroll", onSection, { passive: true });
     onSection();
 
-    const refresh = () => ScrollTrigger.refresh();
+    const refresh = () => {
+      ScrollTrigger.sort();
+      ScrollTrigger.refresh();
+    };
     document.fonts.ready.then(refresh);
     const images = Array.from(root.querySelectorAll("img"));
     let pending = images.filter((img) => !img.complete).length;
@@ -442,7 +488,7 @@ export function Landing() {
     let vx = 0;
 
     const currentX = () => Number(gsap.getProperty(track, "x")) || 0;
-    const maxX = () => Math.max(0, track.scrollWidth - window.innerWidth);
+    const maxX = () => Math.max(0, track.scrollWidth - document.documentElement.clientWidth);
 
     const down = (e: PointerEvent) => {
       if (touch) return;
@@ -684,30 +730,32 @@ export function Landing() {
                 data-colour={scent.hex}
                 style={{ background: scent.hex, color: scent.ink }}
               >
-                <div className="chapter-main">
-                  <h2 className="chapter-name">{scent.name}</h2>
-                  <div className="chapter-copy">
-                    <p className="chapter-lines">
-                      {scent.lineA}
-                      <br />
-                      {scent.lineB}
-                    </p>
-                    <div className="chapter-notes">
-                      <p>Top — {scent.top}</p>
-                      <p>Heart — {scent.heart}</p>
-                      <p>Base — {scent.base}</p>
+                <div className="chapter-inner">
+                  <div className="chapter-main">
+                    <h2 className="chapter-name">{scent.name}</h2>
+                    <div className="chapter-copy">
+                      <p className="chapter-lines">
+                        {scent.lineA}
+                        <br />
+                        {scent.lineB}
+                      </p>
+                      <div className="chapter-notes">
+                        <p>Top — {scent.top}</p>
+                        <p>Heart — {scent.heart}</p>
+                        <p>Base — {scent.base}</p>
+                      </div>
                     </div>
                   </div>
-                </div>
-                <div className="chapter-bottle">
-                  <Image
-                    src={scent.image}
-                    alt={`${scent.name} eau de parfum`}
-                    fill
-                    sizes="(min-width: 2200px) 28vw, (max-width: 820px) 70vw, 32vw"
-                    placeholder="blur"
-                    blurDataURL={scent.blur}
-                  />
+                  <div className="chapter-bottle">
+                    <Image
+                      src={scent.image}
+                      alt={`${scent.name} eau de parfum`}
+                      fill
+                      sizes="(min-width: 2200px) 34vw, (max-width: 820px) 70vw, 32vw"
+                      placeholder="blur"
+                      blurDataURL={scent.blur}
+                    />
+                  </div>
                 </div>
               </article>
             ))}

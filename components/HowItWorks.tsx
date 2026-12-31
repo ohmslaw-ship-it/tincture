@@ -22,22 +22,29 @@ export function HowItWorks() {
 
     stages.forEach((el) => {
       if (!el) return;
+      const label = el.parentElement?.querySelector<HTMLElement>(".how-label");
       if (reduced) {
         setCurtain(el, 1);
+        if (label) gsap.set(label, { opacity: 1, y: 0 });
         return;
       }
       setCurtain(el, 0);
+      if (label) gsap.set(label, { opacity: 0, y: 18 });
       const state = { p: 0 };
       const tween = gsap.to(state, {
         p: 1,
         ease: "none",
         scrollTrigger: {
           trigger: el,
-          start: "top 82%",
-          end: "top 42%",
+          start: "top 90%",
+          end: "bottom 80%",
           scrub: 0.7,
+          refreshPriority: -1,
         },
-        onUpdate: () => setCurtain(el, state.p),
+        onUpdate: () => {
+          setCurtain(el, state.p);
+          if (label) gsap.set(label, { opacity: state.p, y: (1 - state.p) * 18 });
+        },
       });
       if (tween.scrollTrigger) triggers.push(tween.scrollTrigger);
     });
