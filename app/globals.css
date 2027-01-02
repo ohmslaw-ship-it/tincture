@@ -61,7 +61,7 @@ body {
 
 h1,
 h2,
-.pm-name,
+.sc-name,
 .hero-tag,
 .finale-title,
 .mix-name,
@@ -445,157 +445,182 @@ canvas {
   object-fit: cover;
 }
 
-/* Panels mask — pinned scent stage */
-.pm {
+/* Scent stage — full-bleed pinned panels */
+.sc {
   position: relative;
   z-index: 3;
   background: #0c0c0c;
-  color: var(--paper);
+  color: #fff;
 }
 
-.pm-pin {
+.sc-pin {
   height: 100svh;
   overflow: hidden;
 }
 
-.pm-stage {
-  display: grid;
-  grid-template-columns: 58fr 42fr;
-  height: 100svh;
-  min-height: 100svh;
+.sc-stack {
+  position: relative;
+  width: 100%;
+  height: 100%;
 }
 
-.pm-photo-col {
-  position: relative;
+.sc-panel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
   background: #0c0c0c;
 }
 
-.pm-photo-layer {
+.sc-clip {
   position: absolute;
   inset: 0;
-}
-
-.pm-mask-def {
-  position: absolute;
-  width: 0;
-  height: 0;
   overflow: hidden;
+  will-change: clip-path;
 }
 
-.pm-photo-inner {
+.sc-media {
   width: 100%;
   height: 100%;
   transform-origin: center center;
-  will-change: transform;
+  will-change: transform, filter;
 }
 
-.pm-photo-inner img {
+.sc-media img {
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
 }
 
-.pm-text-col {
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-self: center;
-  padding: 2rem 5rem 2rem 4rem;
-  max-width: 100%;
+.sc-copy {
+  position: absolute;
+  z-index: 2;
+  max-width: min(28rem, 72vw);
+  pointer-events: none;
 }
 
-.pm-index {
-  margin: 0 0 1.25rem;
-  font-family: var(--sans);
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  opacity: 0.6;
-  font-variant-numeric: tabular-nums;
+.sc-copy--bl {
+  left: 64px;
+  bottom: 64px;
 }
 
-.pm-rule {
-  width: 40px;
-  height: 1px;
-  border: 0;
-  margin: 0 0 1.5rem;
-  padding: 0;
+.sc-copy--br {
+  right: 64px;
+  bottom: 64px;
+  text-align: right;
 }
 
-.pm-name-mask {
-  overflow: hidden;
-  margin-bottom: 1rem;
+.sc-copy--tl {
+  left: 64px;
+  top: 64px;
 }
 
-.pm-name {
+.sc-copy--tr {
+  right: 64px;
+  top: 64px;
+  text-align: right;
+}
+
+.sc-name {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(3.5rem, 5.8vw, 7rem);
+  font-size: clamp(48px, 7vw, 120px);
   line-height: 0.95;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.02em;
+  color: #fff;
 }
 
-.pm-name-mask .pm-line {
-  display: block;
-  overflow: hidden;
-}
-
-.pm-desc {
-  margin: 0 0 1.35rem;
+.sc-notes {
+  margin: 16px 0 0;
   font-family: var(--sans);
-  font-size: 18px;
-  line-height: 1.4;
-  max-width: 28ch;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  opacity: 0.65;
+  color: #fff;
 }
 
-.pm-notes {
+.sc-idx {
+  position: absolute;
+  z-index: 2;
+  margin: 0;
+  font-family: var(--sans);
+  font-size: 12px;
+  letter-spacing: 0.12em;
+  opacity: 0.5;
+  color: #fff;
+  pointer-events: none;
+}
+
+.sc-idx--bl {
+  left: 64px;
+  bottom: 64px;
+}
+
+.sc-idx--br {
+  right: 64px;
+  bottom: 64px;
+}
+
+.sc-idx--tl {
+  left: 64px;
+  top: 64px;
+}
+
+.sc-idx--tr {
+  right: 64px;
+  top: 64px;
+}
+
+.sc--reduce .sc-pin {
+  height: auto;
+}
+
+.sc--reduce .sc-stack {
   display: grid;
-  gap: 0.35rem;
-  margin: 0 0 1.5rem;
-  font-family: var(--sans);
-  font-size: 15px;
-  opacity: 0.7;
 }
 
-.pm-notes p {
-  margin: 0;
-}
-
-.pm-price {
-  margin: 0;
-  font-family: var(--sans);
-  font-size: 15px;
-  letter-spacing: 0.02em;
-}
-
-.pm--static .pm-pin {
-  height: auto;
-}
-
-.pm--static .pm-stage {
-  height: auto;
+.sc--reduce .sc-panel {
+  position: relative;
   min-height: 100svh;
 }
 
 @media (max-width: 767px) {
-  .pm-stage {
-    grid-template-columns: 1fr;
-    grid-template-rows: 60vh auto;
-    height: auto;
-    min-height: 100svh;
+  .sc-copy--bl,
+  .sc-copy--tl,
+  .sc-idx--bl,
+  .sc-idx--tl {
+    left: 24px;
   }
 
-  .pm-photo-col {
-    min-height: 60vh;
+  .sc-copy--br,
+  .sc-copy--tr,
+  .sc-idx--br,
+  .sc-idx--tr {
+    right: 24px;
   }
 
-  .pm-text-col {
-    padding: 2rem var(--pad) 3rem;
+  .sc-copy--bl,
+  .sc-copy--br,
+  .sc-idx--bl,
+  .sc-idx--br {
+    bottom: 24px;
   }
 
-  .pm-name {
-    white-space: normal;
+  .sc-copy--tl,
+  .sc-copy--tr,
+  .sc-idx--tl,
+  .sc-idx--tr {
+    top: 24px;
+  }
+
+  .sc-name {
+    font-size: clamp(40px, 11vw, 72px);
+  }
+
+  .sc-notes {
+    font-size: 13px;
   }
 }
 

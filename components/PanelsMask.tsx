@@ -4,34 +4,81 @@ import { useEffect, useRef } from "react";
 import Image from "next/image";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
-import { SplitText } from "gsap/SplitText";
-import { BOTTLE_PRICES, SCENTS } from "@/lib/colours";
-import { isNarrow, prefersReducedMotion } from "@/lib/motion";
+import { SCENTS, type Scent } from "@/lib/colours";
+import { prefersReducedMotion } from "@/lib/motion";
 
-gsap.registerPlugin(ScrollTrigger, SplitText);
+gsap.registerPlugin(ScrollTrigger);
 
-const BLINDS = 8;
-const SEGMENTS = SCENTS.length;
-const HOLD = 0.4;
-const TRANS = 1 - HOLD;
-const SCRUB = 2.25;
+const COUNT = SCENTS.length;
+const DESKTOP_SEGMENT_VH = 1.2;
+const HOLD = 0.45;
+const REVEAL_END = 0.35;
+const NAME_AT = 0.35;
+const NOTES_AT = 0.45;
+const TEXT_OUT = 0.06;
+const SCRUB = 1.5;
 
-const PANEL_ACCENTS: Record<string, string> = {
-  "salt-harbour": "#1F5E66",
-  "persimmon-smoke": "#E0562B",
-  "violet-ink": "#3B2A6B",
-  "wet-lichen": "#8A9A5B",
-  oxblood: "#5A1A1F",
+const ROMAN = ["I", "II", "III", "IV", "V"] as const;
+
+type Corner = "bl" | "br" | "tl" | "tr";
+
+type Art = {
+  scale: number;
+  objectPosition: string;
+  copy: Corner;
+  index: Corner;
 };
+
+const ART: Record<string, Art> = {
+  "salt-harbour": {
+    scale: 1,
+    objectPosition: "50% 50%",
+    copy: "bl",
+    index: "tr",
+  },
+  "persimmon-smoke": {
+    scale: 1.35,
+    objectPosition: "50% 52%",
+    copy: "br",
+    index: "tl",
+  },
+  "violet-ink": {
+    scale: 1.15,
+    objectPosition: "62% 48%",
+    copy: "tl",
+    index: "br",
+  },
+  "wet-lichen": {
+    scale: 1,
+    objectPosition: "50% 50%",
+    copy: "bl",
+    index: "tr",
+  },
+  oxblood: {
+    scale: 1.6,
+    objectPosition: "50% 28%",
+    copy: "br",
+    index: "tl",
+  },
+};
+
+function noteLabel(s: string) {
+  return s.split(",")[0]?.trim() ?? s;
+}
+
+function notesLine(scent: Scent) {
+  return `${noteLabel(scent.top)} · ${noteLabel(scent.heart)} · ${noteLabel(scent.base)}`;
+}
+
+function segmentVh() {
+  if (typeof window === "undefined") return DESKTOP_SEGMENT_VH;
+  return window.matchMedia("(max-width: 767px)").matches ? 1 : DESKTOP_SEGMENT_VH;
+}
 
 type Props = {
   ready: boolean;
   reduced?: boolean;
 };
-
-function padIndex(i: number) {
-  return `${String(i + 1).padStart(2, "0")} — ${String(SEGMENTS).padStart(2, "0")}`;
-}
 
 export function PanelsMask({ ready, reduced = false }: Props) {
   const rootRef = useRef<HTMLElement>(null);
@@ -44,190 +91,192 @@ export function PanelsMask({ ready, reduced = false }: Props) {
     if (!root || !pin) return;
 
     const motionOff = reduced || prefersReducedMotion();
-    const layers = gsap.utils.toArray<HTMLElement>(".pm-photo-layer", root);
-    const photos = gsap.utils.toArray<HTMLElement>(".pm-photo-inner", root);
-    const indexEl = root.querySelector<HTMLElement>(".pm-index");
-    const ruleEl = root.querySelector<HTMLElement>(".pm-rule");
-    const nameEl = root.querySelector<HTMLElement>(".pm-name");
-    const nameMask = root.querySelector<HTMLElement>(".pm-name-mask");
-    const descEl = root.querySelector<HTMLElement>(".pm-desc");
-    const notesEl = root.querySelector<HTMLElement>(".pm-notes");
-    const priceEl = root.querySelector<HTMLElement>(".pm-price");
+    const panels = gsap.utils.toArray<HTMLElement>(".sc-panel", root);
 
-    const splits: SplitText[] = [];
-    let split: SplitText | null = null;
+    const paintText = (p: number, segFloor: number, local: number) => {
+      const panel = panels[p];
+      const name = panel?.querySelector<HTMLElement>(".sc-name");
+      const notes = panel?.querySelector<HTMLElement>(".sc-notes");
+      const idxEl = panel?.querySelector<HTMLElement>(".sc-idx");
+      if (!name || !notes || !idxEl) return;
 
-    const setCopy = (idx: number) => {
-      const scent = SCENTS[idx];
-      const accent = PANEL_ACCENTS[scent.id] ?? scent.hex;
-      if (indexEl) indexEl.textContent = padIndex(idx);
-      if (ruleEl) ruleEl.style.backgroundColor = accent;
-      if (nameEl) nameEl.textContent = scent.name;
-      if (descEl) descEl.textContent = scent.lineA;
-      if (notesEl) {
-        notesEl.innerHTML = [
-          `<p>Top — ${scent.top}</p>`,
-          `<p>Heart — ${scent.heart}</p>`,
-          `<p>Base — ${scent.base}</p>`,
-        ].join("");
+      let nameOpacity = 0;
+      let notesOpacity = 0;
+      let yName = 16;
+      let yNotes = 16;
+
+      if (segFloor > p) {
+        if (segFloor === p + 1 && local < TEXT_OUT) {
+          const out = 1 - local / TEXT_OUT;
+          nameOpacity = out;
+          notesOpacity = out;
+        }
+      } else if (segFloor === p) {
+        if (local >= NAME_AT) {
+          const nameP = gsap.utils.clamp(0, 1, (local - NAME_AT) / 0.1);
+          nameOpacity = nameP;
+          yName = (1 - nameP) * 16;
+        }
+        if (local >= NOTES_AT) {
+          const notesP = gsap.utils.clamp(0, 1, (local - NOTES_AT) / 0.1);
+          notesOpacity = notesP;
+          yNotes = (1 - notesP) * 16;
+        }
+        if (local >= HOLD) {
+          nameOpacity = 1;
+          notesOpacity = 1;
+          yName = 0;
+          yNotes = 0;
+        }
       }
-      if (priceEl) priceEl.textContent = `50 ml · ${BOTTLE_PRICES["50ml"]}`;
-      root.dataset.colour = accent;
+
+      gsap.set(name, { opacity: nameOpacity, y: yName });
+      gsap.set(notes, { opacity: notesOpacity, y: yNotes });
+      gsap.set(idxEl, { opacity: nameOpacity * 0.85 + notesOpacity * 0.15 });
     };
 
-    const layoutNameSplit = () => {
-      if (!nameEl || motionOff) return;
-      split?.revert();
-      split = new SplitText(nameEl, { type: "lines", linesClass: "pm-line" });
-      splits.push(split);
-      gsap.set(split.lines, { yPercent: 100 });
-    };
-
-    const paintText = (idx: number, transP: number, fromIdx: number) => {
-      if (!nameMask || !descEl || !notesEl || !priceEl) return;
-      const p = gsap.utils.clamp(0, 1, transP);
-      const detailDelay = 0.15;
-      const detailP = gsap.utils.clamp(0, 1, (p - detailDelay) / (1 - detailDelay));
-
-      if (motionOff) {
-        setCopy(idx);
-        gsap.set([nameMask, descEl, notesEl, priceEl], { opacity: 1, y: 0 });
-        if (split?.lines) gsap.set(split.lines, { yPercent: 0 });
-        return;
-      }
-
-      if (p <= 0.001 && idx === fromIdx) {
-        setCopy(idx);
-        gsap.set(nameMask, { y: 0 });
-        gsap.set(descEl, { opacity: 1, y: 0 });
-        gsap.set(notesEl, { opacity: 0.7, y: 0 });
-        gsap.set(priceEl, { opacity: 1, y: 0 });
-        if (split?.lines) gsap.set(split.lines, { yPercent: 0 });
-        return;
-      }
-
-      setCopy(idx);
-      gsap.set(nameMask, { y: `${(1 - p) * 100}%` });
-      if (split?.lines) {
-        split.lines.forEach((line, i) => {
-          const lineP = gsap.utils.clamp(0, 1, (p - i * 0.08) / 0.72);
-          gsap.set(line, { yPercent: (1 - lineP) * 100 });
-        });
-      }
-      gsap.set(descEl, { opacity: detailP, y: (1 - detailP) * 14 });
-      gsap.set(notesEl, { opacity: detailP * 0.7, y: (1 - detailP) * 12 });
-      gsap.set(priceEl, { opacity: detailP, y: (1 - detailP) * 10 });
-    };
-
-    const paintPhotos = (globalP: number) => {
-      const segP = globalP * SEGMENTS;
-      const idx = Math.min(Math.floor(segP), SEGMENTS - 1);
+    const paint = (globalP: number) => {
+      const segP = globalP * COUNT;
+      const idx = Math.min(Math.floor(segP), COUNT - 1);
       const local = segP - idx;
-      const transP = local < TRANS ? local / TRANS : 1;
-      const narrow = isNarrow();
+      const segFloor = Math.floor(segP);
 
-      layers.forEach((layer, i) => {
-        const layerBlinds = gsap.utils.toArray<SVGRectElement>(".pm-blind", layer);
-        const inner = photos[i];
-        let visible = 0;
-        let scale = 1;
+      panels.forEach((panel, p) => {
+        const art = ART[SCENTS[p].id] ?? ART["salt-harbour"];
+        const clip = panel.querySelector<HTMLElement>(".sc-clip");
+        const media = panel.querySelector<HTMLElement>(".sc-media");
+        if (!clip || !media) return;
 
-        if (i === 0) {
-          visible = 1;
-          scale = 1;
-        } else if (i < idx) {
-          visible = 1;
-          scale = 1;
-        } else if (i === idx) {
-          visible = transP;
-          scale = 1.08 - 0.08 * transP;
-        } else {
-          visible = 0;
-          scale = 1.08;
-        }
+        const crop = art.scale;
 
-        if (motionOff) {
-          const blending = idx > 0 && local < TRANS;
-          const prev = blending ? idx - 1 : idx;
-          const fade = blending ? transP : 1;
-          const opacity =
-            i === prev ? (blending ? 1 - fade : 1) : i === idx ? (blending ? fade : 1) : i < idx ? 1 : 0;
-          gsap.set(layer, { opacity, zIndex: i });
-          gsap.set(inner, { scale: 1, clipPath: "none", WebkitClipPath: "none" });
-          return;
-        }
-
-        gsap.set(layer, { opacity: i === 0 || i <= idx ? 1 : 0, zIndex: i });
-
-        if (narrow && i > 0) {
-          const inset = (1 - visible) * 100;
-          gsap.set(inner, {
-            clipPath: `inset(${inset}% 0% 0% 0%)`,
-            scale,
-            WebkitClipPath: `inset(${inset}% 0% 0% 0%)`,
+        if (p > idx) {
+          gsap.set(panel, { autoAlpha: 1, zIndex: p });
+          gsap.set(clip, {
+            clipPath: "inset(100% 0 0 0)",
+            WebkitClipPath: "inset(100% 0 0 0)",
           });
-        } else if (i > 0) {
-          layerBlinds.forEach((blind, b) => {
-            const blindP = gsap.utils.clamp(0, 1, (visible - b * 0.06) / 0.7);
-            blind.setAttribute("height", String(blindP));
+          gsap.set(media, { scale: crop + 0.06, yPercent: 0, filter: "none" });
+        } else if (p === idx) {
+          let revealP = 1;
+          if (p > 0 && local < REVEAL_END) revealP = local / REVEAL_END;
+          const inset = p === 0 ? 0 : (1 - revealP) * 100;
+          gsap.set(panel, { autoAlpha: 1, zIndex: p });
+          gsap.set(clip, {
+            clipPath: `inset(${inset}% 0 0 0)`,
+            WebkitClipPath: `inset(${inset}% 0 0 0)`,
           });
-          gsap.set(inner, { scale });
+          gsap.set(media, {
+            scale: p === 0 ? crop : crop + 0.06 * (1 - revealP),
+            yPercent: 0,
+            filter: "none",
+          });
+        } else if (p === idx - 1 && idx > 0) {
+          const r = local < REVEAL_END ? local / REVEAL_END : 1;
+          gsap.set(panel, { autoAlpha: 1, zIndex: p });
+          gsap.set(clip, { clipPath: "inset(0 0 0 0)", WebkitClipPath: "inset(0 0 0 0)" });
+          gsap.set(media, {
+            scale: crop,
+            yPercent: -6 * r,
+            filter: `brightness(${1 - 0.3 * r})`,
+          });
         } else {
-          gsap.set(inner, { scale: 1 });
+          gsap.set(panel, { autoAlpha: 0, zIndex: p });
         }
+
+        paintText(p, segFloor, local);
       });
 
-      const textIdx = local < TRANS && idx > 0 ? idx : idx;
-      const textFrom = local < TRANS && idx > 0 ? idx - 1 : idx;
-      const textP = local < TRANS && idx > 0 ? transP : 1;
-      paintText(textIdx, textP, textFrom);
-
-      if (indexEl) indexEl.textContent = padIndex(textIdx);
-      const accent = PANEL_ACCENTS[SCENTS[textIdx].id] ?? SCENTS[textIdx].hex;
-      if (ruleEl) ruleEl.style.backgroundColor = accent;
-      root.dataset.colour = accent;
+      root.dataset.colour = SCENTS[idx].hex;
     };
 
-    setCopy(0);
-    layoutNameSplit();
+    const paintReduce = (globalP: number) => {
+      const segP = globalP * COUNT;
+      const idx = Math.min(Math.floor(segP), COUNT - 1);
+      const local = segP - idx;
 
-    layers.forEach((layer, i) => {
-      gsap.set(layer, { zIndex: i });
-      if (i > 0) {
-        const layerBlinds = gsap.utils.toArray<SVGRectElement>(".pm-blind", layer);
-        layerBlinds.forEach((blind) => blind.setAttribute("height", "0"));
-        gsap.set(photos[i], { scale: 1.08 });
+      panels.forEach((panel, p) => {
+        const art = ART[SCENTS[p].id] ?? ART["salt-harbour"];
+        const clip = panel.querySelector<HTMLElement>(".sc-clip");
+        const media = panel.querySelector<HTMLElement>(".sc-media");
+        if (!clip || !media) return;
+
+        const dist = Math.abs(segP - p);
+        const opacity = dist >= 1 ? 0 : dist <= 0 ? 1 : 1 - dist;
+        gsap.set(panel, { opacity, zIndex: p });
+        gsap.set(clip, { clipPath: "inset(0 0 0 0)", WebkitClipPath: "inset(0 0 0 0)" });
+        gsap.set(media, {
+          scale: art.scale,
+          yPercent: p < idx ? -6 : 0,
+          filter: p < idx ? "brightness(0.7)" : "none",
+        });
+
+        const name = panel.querySelector<HTMLElement>(".sc-name");
+        const notes = panel.querySelector<HTMLElement>(".sc-notes");
+        const idxEl = panel.querySelector<HTMLElement>(".sc-idx");
+        const textOn = opacity > 0.55;
+        gsap.set(name, { opacity: textOn ? opacity : 0, y: 0 });
+        gsap.set(notes, { opacity: textOn ? opacity : 0, y: 0 });
+        gsap.set(idxEl, { opacity: textOn ? opacity * 0.5 : 0 });
+      });
+
+      root.dataset.colour = SCENTS[idx].hex;
+    };
+
+    panels.forEach((panel, p) => {
+      const art = ART[SCENTS[p].id] ?? ART["salt-harbour"];
+      const clip = panel.querySelector<HTMLElement>(".sc-clip");
+      const media = panel.querySelector<HTMLElement>(".sc-media");
+      if (!clip || !media) return;
+      if (p > 0) {
+        gsap.set(clip, { clipPath: "inset(100% 0 0 0)", WebkitClipPath: "inset(100% 0 0 0)" });
+        gsap.set(media, { scale: art.scale + 0.06 });
+      } else {
+        gsap.set(media, { scale: art.scale });
       }
     });
 
     const driver = { p: 0 };
+
+    if (motionOff) {
+      root.classList.add("sc--reduce");
+      const tl = gsap.timeline({
+        scrollTrigger: {
+          id: "scent-stage",
+          trigger: root,
+          start: "top top",
+          end: () => `+=${window.innerHeight * COUNT}`,
+          scrub: 0,
+          invalidateOnRefresh: true,
+          onRefresh: () => paintReduce(tl.progress()),
+        },
+        onUpdate: () => paintReduce(tl.progress()),
+      });
+      tl.to(driver, { p: 1, duration: 1, ease: "none" });
+      paintReduce(0);
+      return () => {
+        ScrollTrigger.getById("scent-stage")?.kill();
+        tl.kill();
+      };
+    }
+
     const tl = gsap.timeline({
       scrollTrigger: {
-        id: "panels-mask",
+        id: "scent-stage",
         trigger: root,
         start: "top top",
-        end: () => `+=${window.innerHeight * SEGMENTS}`,
+        end: () => `+=${window.innerHeight * COUNT * segmentVh()}`,
         pin: pin,
-        scrub: motionOff ? 0 : SCRUB,
+        scrub: SCRUB,
         invalidateOnRefresh: true,
-        onRefresh: () => paintPhotos(tl.progress()),
+        onRefresh: () => paint(tl.progress()),
       },
-      onUpdate: () => paintPhotos(tl.progress()),
+      onUpdate: () => paint(tl.progress()),
     });
     tl.to(driver, { p: 1, duration: 1, ease: "none" });
-    paintPhotos(0);
-
-    const onResize = () => {
-      split?.revert();
-      layoutNameSplit();
-      paintPhotos(tl.progress());
-    };
-    window.addEventListener("resize", onResize);
+    paint(0);
 
     return () => {
-      window.removeEventListener("resize", onResize);
-      splits.forEach((s) => s.revert());
-      ScrollTrigger.getById("panels-mask")?.kill();
+      ScrollTrigger.getById("scent-stage")?.kill();
       tl.kill();
     };
   }, [ready, reduced]);
@@ -236,82 +285,47 @@ export function PanelsMask({ ready, reduced = false }: Props) {
     <section
       id="scents"
       ref={rootRef}
-      className="pm"
+      className="sc"
       aria-label="Scent collection"
-      data-colour={PANEL_ACCENTS[SCENTS[0].id]}
+      data-colour={SCENTS[0].hex}
     >
-      <div ref={pinRef} className="pm-pin">
-        <div className="pm-stage">
-          <div className="pm-photo-col">
-            {SCENTS.map((scent, i) => (
-              <div key={scent.id} className="pm-photo-layer" data-layer={i}>
-                {i > 0 && (
-                  <svg className="pm-mask-def" aria-hidden viewBox="0 0 1 1" preserveAspectRatio="none">
-                    <defs>
-                      <mask
-                        id={`pm-mask-${scent.id}`}
-                        maskUnits="objectBoundingBox"
-                        maskContentUnits="objectBoundingBox"
-                      >
-                        {Array.from({ length: BLINDS }, (_, b) => (
-                          <rect
-                            key={b}
-                            className="pm-blind"
-                            x={b / BLINDS}
-                            y="0"
-                            width={1 / BLINDS}
-                            height="0"
-                            fill="white"
-                          />
-                        ))}
-                      </mask>
-                    </defs>
-                  </svg>
-                )}
-                <div
-                  className="pm-photo-inner"
-                  style={
-                    i > 0
-                      ? {
-                          maskImage: `url(#pm-mask-${scent.id})`,
-                          WebkitMaskImage: `url(#pm-mask-${scent.id})`,
-                        }
-                      : undefined
-                  }
-                >
-                  <Image
-                    src={scent.image}
-                    alt={`${scent.name} eau de parfum`}
-                    width={2000}
-                    height={2500}
-                    quality={90}
-                    sizes="(min-width: 768px) 58vw, 100vw"
-                    priority={i === 0}
-                    placeholder="blur"
-                    blurDataURL={scent.blur}
-                  />
+      <div ref={pinRef} className="sc-pin">
+        <div className="sc-stack">
+          {SCENTS.map((scent, i) => {
+            const art = ART[scent.id] ?? ART["salt-harbour"];
+            return (
+              <article
+                key={scent.id}
+                className="sc-panel"
+                style={{ zIndex: i }}
+                data-colour={scent.hex}
+              >
+                <div className="sc-clip">
+                  <div className="sc-media">
+                    <Image
+                      src={scent.image}
+                      alt={`${scent.name} eau de parfum`}
+                      width={2000}
+                      height={2500}
+                      quality={90}
+                      sizes="100vw"
+                      priority={i === 0}
+                      placeholder="blur"
+                      blurDataURL={scent.blur}
+                      style={{ objectFit: "cover", objectPosition: art.objectPosition }}
+                    />
+                  </div>
                 </div>
-              </div>
-            ))}
-          </div>
-
-          <div className="pm-text-col">
-            <p className="pm-index">{padIndex(0)}</p>
-            <div
-              className="pm-rule"
-              style={{ backgroundColor: PANEL_ACCENTS[SCENTS[0].id] }}
-            />
-            <div className="pm-name-mask">
-              <h2 className="pm-name">{SCENTS[0].name}</h2>
-            </div>
-            <p className="pm-desc">{SCENTS[0].lineA}</p>
-            <div className="pm-notes">
-              <p>Top — {SCENTS[0].top}</p>
-              <p>Heart — {SCENTS[0].heart}</p>
-              <p>Base — {SCENTS[0].base}</p>
-            </div>
-            <p className="pm-price">50 ml · {BOTTLE_PRICES["50ml"]}</p>
-          </div>
+                <div className={`sc-copy sc-copy--${art.copy}`}>
+                  <h2 className="sc-name">{scent.name}</h2>
+                  <p className="sc-notes">{notesLine(scent)}</p>
+                </div>
+                <p className={`sc-idx sc-idx--${art.index}`} aria-hidden>
+                  {ROMAN[i]}
+                </p>
+              </article>
+            );
+          })}
         </div>
       </div>
     </section>

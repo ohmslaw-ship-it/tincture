@@ -315,7 +315,7 @@ export function Landing() {
       ScrollTrigger.getAll().forEach((trigger) => {
         const el = trigger.trigger;
         if (!(el instanceof Element)) return;
-        if (el.closest(".story") || el.closest(".pm") || el.closest(".finale") || el.closest(".how") || el.closest(".discovery") || el.closest(".collection")) {
+        if (el.closest(".story") || el.closest(".sc") || el.closest(".finale") || el.closest(".how") || el.closest(".discovery") || el.closest(".collection")) {
           trigger.kill();
         }
       });
