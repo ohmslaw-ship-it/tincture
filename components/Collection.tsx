@@ -61,8 +61,9 @@ export function Collection() {
               <Image
                 src={scent.image}
                 alt={`${scent.name} eau de parfum`}
-                width={1600}
-                height={2000}
+                width={2000}
+                height={2500}
+                quality={90}
                 sizes="(min-width: 2200px) 18vw, (max-width: 820px) 72vw, 18vw"
                 placeholder="blur"
                 blurDataURL={scent.blur}

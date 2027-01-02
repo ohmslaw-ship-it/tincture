@@ -549,8 +549,9 @@ export function Landing() {
                     <Image
                       src={scent.image}
                       alt={`${scent.name} eau de parfum`}
-                      width={1600}
-                      height={2000}
+                      width={2000}
+                      height={2500}
+                      quality={90}
                       sizes="(min-width: 2200px) 34vw, (max-width: 820px) 70vw, 32vw"
                       placeholder="blur"
                       blurDataURL={scent.blur}
