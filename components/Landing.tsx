@@ -1,8 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { HeroPhoto } from "@/components/HeroPhoto";
+import { ScentCarousel } from "@/components/ScentCarousel";
 import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { SplitText } from "gsap/SplitText";
@@ -14,7 +14,7 @@ import { Blend } from "@/components/Blend";
 import { Shop } from "@/components/Shop";
 import { Discovery } from "@/components/Discovery";
 import { Finale } from "@/components/Finale";
-import { SCENTS, inkFor } from "@/lib/colours";
+import { inkFor } from "@/lib/colours";
 import { isCoarsePointer, isNarrow, prefersReducedMotion, setCurtain } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -52,7 +52,6 @@ export function Landing() {
   const tagRef = useRef<HTMLParagraphElement>(null);
   const clarityRef = useRef<HTMLParagraphElement>(null);
   const navRef = useRef<HTMLElement>(null);
-  const chaptersRef = useRef<HTMLElement>(null);
   const cursorRef = useRef<HTMLDivElement>(null);
 
   const [ready, setReady] = useState(false);
@@ -209,18 +208,18 @@ export function Landing() {
       heroWord.dataset.end = [end.left, end.top, end.width, end.height].join(",");
     };
 
-    const chapterEls = gsap.utils.toArray<HTMLElement>(".chapter");
-    const chapters = chaptersRef.current;
     const staticStory = reduced || touch;
 
-    if (hero && heroPhoto && heroWord && heroCopy && navLogo && story && chapters) {
+    if (hero && heroPhoto && heroWord && heroCopy && navLogo && story) {
+      const HERO_UNITS = 1.45;
+      const HERO_HOLD = 0.4;
+      const STORY_UNITS = HERO_UNITS + HERO_HOLD;
+
       if (staticStory) {
         story.classList.add("is-static");
         hero.classList.add("is-static");
-        chapters.classList.add("is-static");
         setCurtain(heroPhoto, 1);
         heroCopy.style.opacity = "1";
-        chapterEls.forEach((el) => setCurtain(el, 1));
         navRef.current?.classList.remove("is-away");
         navRef.current?.classList.add("is-shown");
         heroDocked = true;
@@ -232,67 +231,13 @@ export function Landing() {
         measureHero();
         applyHero(0);
         gsap.set(hero, { autoAlpha: 1 });
-        chapterEls.forEach((el) => {
-          setCurtain(el, 0);
-          gsap.set(el, { autoAlpha: 0 });
-          const inner = el.querySelector<HTMLElement>(".chapter-inner");
-          if (inner) gsap.set(inner, { opacity: 0, y: 24 });
-        });
 
-        const HERO_UNITS = 1.45;
-        const HERO_HOLD = 0.4;
-        const FIRST_RISE = 1.05;
-        const RISE = 0.9;
-        const HOLD = 0.5;
-        const ranges = chapterEls.map((_, i) => {
-          const rise = i === 0 ? FIRST_RISE : RISE;
-          const start =
-            HERO_UNITS +
-            HERO_HOLD +
-            (i === 0 ? 0 : FIRST_RISE + HOLD + (i - 1) * (RISE + HOLD));
-          return { start, end: start + rise, rise };
-        });
-        const STORY_UNITS = ranges[ranges.length - 1].end + HOLD;
-        story.dataset.story = JSON.stringify({
-          units: STORY_UNITS,
-          heroHide: ranges[0].end,
-          chapters: ranges.map((range, i) => ({
-            show: range.start,
-            hide: i === ranges.length - 1 ? STORY_UNITS : ranges[i + 1].end,
-          })),
-        });
+        story.dataset.story = JSON.stringify({ units: STORY_UNITS });
 
         const paintStory = (progress: number) => {
           const u = gsap.utils.clamp(0, 1, progress) * STORY_UNITS;
           applyHero(gsap.utils.clamp(0, 1, u / HERO_UNITS));
-          gsap.set(hero, { autoAlpha: u < ranges[0].end ? 1 : 0 });
-
-          chapterEls.forEach((el, i) => {
-            const range = ranges[i];
-            const hideAt = i === chapterEls.length - 1 ? STORY_UNITS + 0.001 : ranges[i + 1].end;
-            const on = u >= range.start && u < hideAt;
-            gsap.set(el, { autoAlpha: on ? 1 : 0 });
-            const curtain =
-              u <= range.start ? 0 : u >= range.end ? 1 : (u - range.start) / range.rise;
-            setCurtain(el, on ? curtain : u >= range.end ? 1 : 0);
-            const inner = el.querySelector<HTMLElement>(".chapter-inner");
-            if (!inner) return;
-            if (!on) {
-              gsap.set(inner, { opacity: 0, y: 24 });
-              return;
-            }
-            if (u < range.end) {
-              const reveal = gsap.utils.clamp(0, 1, (curtain - 0.5) / 0.32);
-              gsap.set(inner, { opacity: reveal, y: (1 - reveal) * 24 });
-              const prevInner = chapterEls[i - 1]?.querySelector<HTMLElement>(".chapter-inner");
-              if (prevInner) {
-                const fade = gsap.utils.clamp(0, 1, curtain / 0.15);
-                gsap.set(prevInner, { opacity: 1 - fade, y: 0 });
-              }
-            } else {
-              gsap.set(inner, { opacity: 1, y: 0 });
-            }
-          });
+          gsap.set(hero, { autoAlpha: 1 });
         };
 
         const driver = { p: 0 };
@@ -524,56 +469,9 @@ export function Landing() {
             </a>
           </div>
         </section>
-
-        <section
-          id="scents"
-          ref={chaptersRef}
-          className="chapters"
-          aria-label="Scent chapters"
-        >
-          <div className="chapters-stage">
-            {SCENTS.map((scent) => (
-              <article
-                key={scent.id}
-                className="chapter"
-                data-story-layer="chapter"
-                data-colour={scent.hex}
-                style={{ background: scent.hex, color: scent.ink }}
-              >
-                <div className="chapter-inner">
-                  <div className="chapter-main">
-                    <h2 className="chapter-name">{scent.name}</h2>
-                    <div className="chapter-copy">
-                      <p className="chapter-lines">
-                        {scent.lineA}
-                        <br />
-                        {scent.lineB}
-                      </p>
-                      <div className="chapter-notes">
-                        <p>Top — {scent.top}</p>
-                        <p>Heart — {scent.heart}</p>
-                        <p>Base — {scent.base}</p>
-                      </div>
-                    </div>
-                  </div>
-                  <div className="chapter-bottle">
-                    <Image
-                      src={scent.image}
-                      alt={`${scent.name} eau de parfum`}
-                      width={2000}
-                      height={2500}
-                      quality={90}
-                      sizes="(min-width: 2200px) 34vw, (max-width: 820px) 70vw, 32vw"
-                      placeholder="blur"
-                      blurDataURL={scent.blur}
-                    />
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </section>
         </div>
+
+        <ScentCarousel />
 
         <Collection />
 
