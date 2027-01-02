@@ -61,7 +61,6 @@ body {
 
 h1,
 h2,
-.chapter-name,
 .hero-tag,
 .finale-title,
 .mix-name,
@@ -70,7 +69,8 @@ h2,
 .swatch-name,
 .discovery-title,
 .mix-title,
-.chapter-lines {
+.sg-name,
+.sg-mobile-name {
   font-weight: 400;
   font-optical-sizing: auto;
   text-wrap: balance;
@@ -275,7 +275,7 @@ canvas {
   transform: translateY(100%);
 }
 
-/* Story stage: hero and chapters share one pinned container. */
+/* Story stage: pinned hero. */
 .story {
   position: relative;
   height: 100svh;
@@ -283,31 +283,23 @@ canvas {
   background: var(--ink);
 }
 
-.story .hero,
-.story .chapters,
-.story .chapters-stage {
+.story .hero {
   position: absolute;
   inset: 0;
   height: 100%;
+  z-index: 1;
 }
-
-.story .hero { z-index: 1; }
-.story .chapters { z-index: 2; }
 
 .story.is-static {
   height: auto;
   overflow: visible;
 }
 
-.story.is-static .hero,
-.story.is-static .chapters,
-.story.is-static .chapters-stage {
+.story.is-static .hero {
   position: relative;
   inset: auto;
-  height: auto;
+  height: 100svh;
 }
-
-.story.is-static .hero { height: 100svh; }
 
 /* Hero */
 .hero {
@@ -318,7 +310,6 @@ canvas {
 }
 
 .hero-photo,
-.chapter,
 .how-stage {
   --p: 0;
   -webkit-mask-image: linear-gradient(
@@ -437,62 +428,6 @@ canvas {
   opacity: 0;
 }
 
-/* Chapters */
-.chapters {
-  position: relative;
-  background: var(--ink);
-}
-
-
-.chapters-stage {
-  position: relative;
-  height: 100svh;
-  overflow: hidden;
-}
-
-.chapter {
-  position: absolute;
-  inset: 0;
-}
-
-.chapter-inner {
-  display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter);
-  align-items: center;
-  height: 100%;
-  padding: 6.5rem var(--pad) 3.4rem;
-}
-
-.chapter-bottle {
-  position: relative;
-  width: min(100%, 22rem);
-  aspect-ratio: 4 / 5;
-  grid-column: 8 / 13;
-  justify-self: end;
-  overflow: hidden;
-  transform-origin: 50% 80%;
-}
-
-.chapter-bottle img,
-.how-stage img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.chapter-bottle img {
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, #000 24%, #000 80%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0%, #000 24%, #000 80%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%);
-  mask-composite: intersect;
-}
-
-.chapter-notes,
 .mix-notes {
   display: grid;
   gap: 0.28rem;
@@ -501,61 +436,245 @@ canvas {
   letter-spacing: 0.02em;
 }
 
-.chapter-notes p,
 .mix-notes p {
   margin: 0;
 }
 
-.chapter:first-child {
-  --p: 0;
+.how-stage img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 
-.chapter-main {
-  grid-column: 1 / 8;
-}
-
-.chapter-name {
-  margin: 0;
-  font-family: var(--display);
-  font-size: clamp(2.5rem, 4.4vw, 6.4rem);
-  line-height: 0.98;
-  letter-spacing: -0.036em;
-  max-width: none;
-  white-space: nowrap;
-}
-
-.chapter-copy {
-  grid-column: 1 / 7;
-  display: grid;
-  gap: 1.1rem;
-  margin-top: 1.6rem;
-}
-
-.chapter-lines {
-  margin: 0;
-  font-family: var(--display);
-  font-style: italic;
-  font-size: var(--text-lg);
-  line-height: 1.15;
-  max-width: 28ch;
-}
-
-.chapter-hex {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.12em;
-  font-size: var(--text-sm);
-}
-
-.chapters.is-static .chapters-stage {
-  height: auto;
-}
-
-.chapters.is-static .chapter {
+/* Scent grid (sticky scroll) */
+.sg {
   position: relative;
-  min-height: 100svh;
-  -webkit-mask-image: none;
-  mask-image: none;
+  z-index: 3;
+  background: #0c0c0c;
+  color: var(--paper);
+}
+
+.sg-pin {
+  height: 100svh;
+  overflow: hidden;
+}
+
+.sg-stage {
+  position: relative;
+  height: 100%;
+  padding: 5.5rem var(--pad) 3rem;
+}
+
+.sg-heading {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  z-index: 2;
+  margin: 0;
+  width: min(16ch, 86vw);
+  font-family: var(--display);
+  font-size: clamp(2.4rem, 5.2vw, 4.6rem);
+  line-height: 1.02;
+  letter-spacing: -0.04em;
+  text-align: center;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+.sg-body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(36%, 26rem);
+  gap: clamp(1.5rem, 3vw, 3rem);
+  align-items: center;
+  height: 100%;
+  max-width: var(--content);
+  margin-inline: auto;
+}
+
+.sg-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: 1fr 1fr 0.82fr;
+  gap: 24px;
+  height: min(58vh, 32rem);
+  width: 100%;
+}
+
+.sg-grid--absolute .sg-tile {
+  position: absolute;
+  margin: 0;
+}
+
+.sg-tile {
+  overflow: hidden;
+  border-radius: 8px;
+  will-change: transform, opacity;
+}
+
+.sg-tile--0 {
+  grid-column: 1 / 6;
+  grid-row: 1 / 3;
+}
+
+.sg-tile--1 {
+  grid-column: 6 / 10;
+  grid-row: 1 / 2;
+}
+
+.sg-tile--2 {
+  grid-column: 10 / 13;
+  grid-row: 1 / 3;
+}
+
+.sg-tile--3 {
+  grid-column: 6 / 10;
+  grid-row: 2 / 3;
+}
+
+.sg-tile--4 {
+  grid-column: 1 / 10;
+  grid-row: 3 / 4;
+}
+
+.sg-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.sg-detail {
+  opacity: 0;
+  align-self: center;
+  padding-top: 1rem;
+}
+
+.sg-accent {
+  display: block;
+  width: 40px;
+  height: 1px;
+  margin-bottom: 1.35rem;
+}
+
+.sg-name {
+  margin: 0;
+  font-family: var(--display);
+  font-size: clamp(2.8rem, 4.8vw, 4.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  overflow: hidden;
+}
+
+.sg-desc {
+  margin: 1rem 0 0;
+  font-size: 1.125rem;
+  line-height: 1.35;
+  max-width: 26ch;
+  overflow: hidden;
+}
+
+.sg-notes {
+  display: grid;
+  gap: 0.35rem;
+  margin: 1.35rem 0 0;
+  font-size: 0.9375rem;
+  opacity: 0.7;
+}
+
+.sg-notes p {
+  margin: 0;
+}
+
+.sg-price {
+  margin: 1.25rem 0 0;
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+}
+
+.sg-line {
+  overflow: hidden;
+}
+
+.sg-mobile {
+  display: none;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.sg--static .sg-pin {
+  display: none;
+}
+
+.sg--static .sg-mobile {
+  display: grid;
+  gap: 4.5rem;
+  padding: 4rem var(--pad) 5rem;
+}
+
+.sg-mobile-item {
+  display: grid;
+  gap: 1.5rem;
+}
+
+.sg-mobile-photo {
+  overflow: hidden;
+  border-radius: 8px;
+}
+
+.sg-mobile-photo img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+.sg-mobile-name {
+  margin: 0.75rem 0 0;
+  font-family: var(--display);
+  font-size: clamp(2rem, 8vw, 2.75rem);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+
+.sg-mobile-desc {
+  margin: 0.65rem 0 0;
+  font-size: 1.125rem;
+}
+
+.sg-mobile-notes {
+  margin: 1rem 0 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  opacity: 0.7;
+}
+
+.sg-mobile-price {
+  margin: 1rem 0 0;
+  font-size: 0.9375rem;
+  letter-spacing: 0.04em;
+}
+
+@media (max-width: 767px) {
+  .sg-pin {
+    display: none;
+  }
+
+  .sg-mobile {
+    display: grid;
+    gap: 4.5rem;
+    padding: 4rem var(--pad) 5rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sg-pin {
+    display: none;
+  }
+
+  .sg-mobile {
+    display: grid;
+  }
 }
 
 /* Collection */
@@ -1156,10 +1275,6 @@ canvas {
     max-width: 42%;
   }
 
-  .chapter {
-    padding-bottom: 4.6rem;
-  }
-
   .collection,
   .shop,
   .how,
@@ -1167,9 +1282,6 @@ canvas {
     padding-top: clamp(6.5rem, 11vh, 8rem);
   }
 
-  .chapter-bottle {
-    width: min(100%, 34rem);
-  }
 }
 
 @media (max-width: 820px) {
@@ -1194,7 +1306,6 @@ canvas {
     pointer-events: auto;
   }
 
-  .chapter-copy,
   .palette-head,
   .shop-head {
     flex-direction: column;
@@ -1217,20 +1328,6 @@ canvas {
   .hero-copy {
     top: 6.4rem;
     width: min(88vw, 24rem);
-  }
-
-  .chapter-inner {
-    grid-template-columns: 1fr;
-    align-content: center;
-  }
-
-  .chapter-name {
-    white-space: normal;
-  }
-
-  .chapter-bottle {
-    width: min(52vw, 14rem);
-    justify-self: start;
   }
 
   .collection-grid {
@@ -1280,10 +1377,7 @@ canvas {
   }
 
   .how-stage,
-  .how-label,
-  .chapter-main,
-  .chapter-copy,
-  .chapter-bottle {
+  .how-label {
     grid-column: 1 / -1;
   }
 
@@ -1307,8 +1401,6 @@ canvas {
     display: none !important;
   }
 
-  .chapter,
-  .chapter-bottle,
   .how-stage,
   .hero-photo {
     -webkit-mask-image: none;
@@ -1331,7 +1423,3 @@ canvas {
     transition: none;
   }
 }
-
-.story .chapters,
-.story .chapters-stage { background: transparent; pointer-events: none; }
-.story .chapter { pointer-events: auto; }
