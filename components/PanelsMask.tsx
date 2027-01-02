@@ -150,7 +150,7 @@ export function PanelsMask({ ready, reduced = false }: Props) {
         const crop = art.scale;
 
         if (p > idx) {
-          gsap.set(panel, { autoAlpha: 1, zIndex: p });
+          gsap.set(panel, { autoAlpha: p === idx + 1 ? 1 : 0, zIndex: p });
           gsap.set(clip, {
             clipPath: "inset(100% 0 0 0)",
             WebkitClipPath: "inset(100% 0 0 0)",
@@ -246,6 +246,7 @@ export function PanelsMask({ ready, reduced = false }: Props) {
           start: "top top",
           end: () => `+=${window.innerHeight * COUNT}`,
           scrub: 0,
+          refreshPriority: -1,
           invalidateOnRefresh: true,
           onRefresh: () => paintReduce(tl.progress()),
         },
@@ -267,6 +268,7 @@ export function PanelsMask({ ready, reduced = false }: Props) {
         end: () => `+=${window.innerHeight * COUNT * segmentVh()}`,
         pin: pin,
         scrub: SCRUB,
+        refreshPriority: -1,
         invalidateOnRefresh: true,
         onRefresh: () => paint(tl.progress()),
       },

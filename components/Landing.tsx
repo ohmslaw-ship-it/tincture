@@ -235,7 +235,7 @@ export function Landing() {
         const paintStory = (progress: number) => {
           const u = gsap.utils.clamp(0, 1, progress) * STORY_UNITS;
           applyHero(gsap.utils.clamp(0, 1, u / HERO_UNITS));
-          gsap.set(hero, { autoAlpha: u < STORY_UNITS ? 1 : 0 });
+          gsap.set(hero, { autoAlpha: 1 });
         };
 
         const driver = { p: 0 };
