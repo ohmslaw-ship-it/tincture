@@ -23,43 +23,16 @@ const ROMAN = ["I", "II", "III", "IV", "V"] as const;
 type Corner = "bl" | "br" | "tl" | "tr";
 
 type Art = {
-  scale: number;
-  objectPosition: string;
   copy: Corner;
   index: Corner;
 };
 
 const ART: Record<string, Art> = {
-  "salt-harbour": {
-    scale: 1,
-    objectPosition: "50% 50%",
-    copy: "bl",
-    index: "tr",
-  },
-  "persimmon-smoke": {
-    scale: 1.35,
-    objectPosition: "50% 52%",
-    copy: "br",
-    index: "tl",
-  },
-  "violet-ink": {
-    scale: 1.15,
-    objectPosition: "62% 48%",
-    copy: "tl",
-    index: "br",
-  },
-  "wet-lichen": {
-    scale: 1,
-    objectPosition: "50% 50%",
-    copy: "bl",
-    index: "tr",
-  },
-  oxblood: {
-    scale: 1.6,
-    objectPosition: "50% 28%",
-    copy: "br",
-    index: "tl",
-  },
+  "salt-harbour": { copy: "bl", index: "tr" },
+  "persimmon-smoke": { copy: "br", index: "tl" },
+  "violet-ink": { copy: "tl", index: "br" },
+  "wet-lichen": { copy: "bl", index: "tr" },
+  oxblood: { copy: "br", index: "tl" },
 };
 
 function noteLabel(s: string) {
@@ -142,12 +115,8 @@ export function PanelsMask({ ready, reduced = false }: Props) {
       const segFloor = Math.floor(segP);
 
       panels.forEach((panel, p) => {
-        const art = ART[SCENTS[p].id] ?? ART["salt-harbour"];
         const clip = panel.querySelector<HTMLElement>(".sc-clip");
-        const media = panel.querySelector<HTMLElement>(".sc-media");
-        if (!clip || !media) return;
-
-        const crop = art.scale;
+        if (!clip) return;
 
         if (p > idx) {
           gsap.set(panel, { autoAlpha: p === idx + 1 ? 1 : 0, zIndex: p });
@@ -155,7 +124,6 @@ export function PanelsMask({ ready, reduced = false }: Props) {
             clipPath: "inset(100% 0 0 0)",
             WebkitClipPath: "inset(100% 0 0 0)",
           });
-          gsap.set(media, { scale: crop + 0.06, yPercent: 0, filter: "none" });
         } else if (p === idx) {
           let revealP = 1;
           if (p > 0 && local < REVEAL_END) revealP = local / REVEAL_END;
@@ -165,20 +133,9 @@ export function PanelsMask({ ready, reduced = false }: Props) {
             clipPath: `inset(${inset}% 0 0 0)`,
             WebkitClipPath: `inset(${inset}% 0 0 0)`,
           });
-          gsap.set(media, {
-            scale: p === 0 ? crop : crop + 0.06 * (1 - revealP),
-            yPercent: 0,
-            filter: "none",
-          });
         } else if (p === idx - 1 && idx > 0) {
-          const r = local < REVEAL_END ? local / REVEAL_END : 1;
           gsap.set(panel, { autoAlpha: 1, zIndex: p });
           gsap.set(clip, { clipPath: "inset(0 0 0 0)", WebkitClipPath: "inset(0 0 0 0)" });
-          gsap.set(media, {
-            scale: crop,
-            yPercent: -6 * r,
-            filter: `brightness(${1 - 0.3 * r})`,
-          });
         } else {
           gsap.set(panel, { autoAlpha: 0, zIndex: p });
         }
@@ -192,23 +149,15 @@ export function PanelsMask({ ready, reduced = false }: Props) {
     const paintReduce = (globalP: number) => {
       const segP = globalP * COUNT;
       const idx = Math.min(Math.floor(segP), COUNT - 1);
-      const local = segP - idx;
 
       panels.forEach((panel, p) => {
-        const art = ART[SCENTS[p].id] ?? ART["salt-harbour"];
         const clip = panel.querySelector<HTMLElement>(".sc-clip");
-        const media = panel.querySelector<HTMLElement>(".sc-media");
-        if (!clip || !media) return;
+        if (!clip) return;
 
         const dist = Math.abs(segP - p);
         const opacity = dist >= 1 ? 0 : dist <= 0 ? 1 : 1 - dist;
         gsap.set(panel, { opacity, zIndex: p });
         gsap.set(clip, { clipPath: "inset(0 0 0 0)", WebkitClipPath: "inset(0 0 0 0)" });
-        gsap.set(media, {
-          scale: art.scale,
-          yPercent: p < idx ? -6 : 0,
-          filter: p < idx ? "brightness(0.7)" : "none",
-        });
 
         const name = panel.querySelector<HTMLElement>(".sc-name");
         const notes = panel.querySelector<HTMLElement>(".sc-notes");
@@ -223,15 +172,10 @@ export function PanelsMask({ ready, reduced = false }: Props) {
     };
 
     panels.forEach((panel, p) => {
-      const art = ART[SCENTS[p].id] ?? ART["salt-harbour"];
       const clip = panel.querySelector<HTMLElement>(".sc-clip");
-      const media = panel.querySelector<HTMLElement>(".sc-media");
-      if (!clip || !media) return;
+      if (!clip) return;
       if (p > 0) {
         gsap.set(clip, { clipPath: "inset(100% 0 0 0)", WebkitClipPath: "inset(100% 0 0 0)" });
-        gsap.set(media, { scale: art.scale + 0.06 });
-      } else {
-        gsap.set(media, { scale: art.scale });
       }
     });
 
@@ -295,12 +239,14 @@ export function PanelsMask({ ready, reduced = false }: Props) {
         <div className="sc-stack">
           {SCENTS.map((scent, i) => {
             const art = ART[scent.id] ?? ART["salt-harbour"];
+            const photoSide = i % 2 === 0 ? "left" : "right";
             return (
               <article
                 key={scent.id}
                 className="sc-panel"
                 style={{ zIndex: i }}
                 data-colour={scent.hex}
+                data-photo={photoSide}
               >
                 <div className="sc-clip">
                   <div className="sc-media">
@@ -310,11 +256,10 @@ export function PanelsMask({ ready, reduced = false }: Props) {
                       width={2000}
                       height={2500}
                       quality={90}
-                      sizes="100vw"
+                      sizes="(min-width: 768px) 80vh, 100vw"
                       priority={i === 0}
                       placeholder="blur"
                       blurDataURL={scent.blur}
-                      style={{ objectFit: "cover", objectPosition: art.objectPosition }}
                     />
                   </div>
                 </div>
