@@ -103,8 +103,12 @@ export function HeroWordmark({ active }: Props) {
       await document.fonts.ready;
       fit();
       wrap.dataset.fitted = "1";
-      if (reduced) draw(0);
-      else raf = requestAnimationFrame(draw);
+      const now = performance.now();
+      draw(now);
+      if (!reduced) raf = requestAnimationFrame(draw);
+      window.setTimeout(() => {
+        if (wrap.dataset.placed !== "1") wrap.dataset.placed = "1";
+      }, 1500);
     };
 
     start();

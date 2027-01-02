@@ -362,6 +362,12 @@ canvas {
   translate: 0 -50%;
   transform-origin: 0 0;
   will-change: transform;
+  opacity: 0;
+}
+
+.hero-word[data-placed="1"] {
+  opacity: 1;
+  transition: opacity 0.45s ease;
 }
 
 .hero-word canvas {

@@ -24,6 +24,13 @@ const LOADER_KEY = "tincture-loader";
 function placeWord(heroWord: HTMLElement) {
   const hero = heroWord.parentElement;
   if (!hero) return;
+  const top = Math.max(0, (hero.clientHeight - heroWord.offsetHeight) / 2);
+  const topKey = String(top);
+  const hKey = String(hero.clientHeight);
+  if (heroWord.dataset.placedTop === topKey && heroWord.dataset.placedHeroH === hKey) {
+    heroWord.dataset.placed = "1";
+    return;
+  }
   heroWord.style.translate = "none";
   gsap.set(heroWord, {
     x: 0,
@@ -33,8 +40,10 @@ function placeWord(heroWord: HTMLElement) {
     scale: 1,
     transformOrigin: "0 0",
   });
-  const top = (hero.clientHeight - heroWord.offsetHeight) / 2;
-  heroWord.style.top = `${Math.max(0, top)}px`;
+  heroWord.style.top = `${top}px`;
+  heroWord.dataset.placedTop = topKey;
+  heroWord.dataset.placedHeroH = hKey;
+  heroWord.dataset.placed = "1";
 }
 
 export function Landing() {
@@ -185,13 +194,15 @@ export function Landing() {
       navRef.current?.classList.toggle("is-shown", progress >= 0.12);
       navLogo.classList.toggle("is-docking", handoff <= 0);
       navLogo.style.opacity = handoff <= 0 ? "" : String(handoff);
-      heroWord.style.opacity = String(1 - handoff);
+      if (heroWord.dataset.placed === "1") {
+        heroWord.style.opacity = String(1 - handoff);
+      }
       if (progress < 0.12) navRef.current?.classList.remove("is-hidden");
     };
 
     const measureHero = () => {
       if (!heroWord || !navLogo) return;
-      placeWord(heroWord);
+      if (heroWord.dataset.fitted === "1") placeWord(heroWord);
       const start = heroWord.getBoundingClientRect();
       const end = navLogo.getBoundingClientRect();
       heroWord.dataset.start = [start.left, start.top, start.width, start.height].join(",");
