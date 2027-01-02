@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { HeroPhoto } from "@/components/HeroPhoto";
 import gsap from "gsap";
@@ -14,8 +14,31 @@ import { Blend } from "@/components/Blend";
 import { Shop } from "@/components/Shop";
 import { Discovery } from "@/components/Discovery";
 import { Finale } from "@/components/Finale";
-import { SCENTS, inkFor } from "@/lib/colours";
+import { SCENTS, accentOnInk, inkFor, mixHex } from "@/lib/colours";
 import { isCoarsePointer, isNarrow, prefersReducedMotion, setCurtain } from "@/lib/motion";
+
+const CHAPTER_INK = "#0c0c0c";
+
+function focusIndexAt(
+  u: number,
+  ranges: { start: number; end: number; rise: number }[],
+  storyEnd: number,
+): number {
+  if (u < ranges[0].start) return -0.35;
+  const last = ranges.length - 1;
+  for (let i = 0; i < ranges.length; i += 1) {
+    const range = ranges[i];
+    const nextStart = i < last ? ranges[i + 1].start : storyEnd;
+    if (u < range.start) continue;
+    if (u < range.end) {
+      const prev = i === 0 ? -0.35 : i - 1;
+      const t = (u - range.start) / range.rise;
+      return gsap.utils.interpolate(prev, i, t);
+    }
+    if (u < nextStart) return i;
+  }
+  return last;
+}
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
 
@@ -209,9 +232,26 @@ export function Landing() {
       heroWord.dataset.end = [end.left, end.top, end.width, end.height].join(",");
     };
 
-    const chapterEls = gsap.utils.toArray<HTMLElement>(".chapter");
     const chapters = chaptersRef.current;
     const staticStory = reduced || touch;
+    const chapterTrack = chapters?.querySelector<HTMLElement>(".chapter-track");
+    const chapterGlow = chapters?.querySelector<HTMLElement>(".chapter-glow");
+    const chapterShots = gsap.utils.toArray<HTMLElement>(".chapter-bottle-shot");
+    const chapterTexts = gsap.utils.toArray<HTMLElement>(".chapter-text-panel");
+    const focusAnchor = chapters?.querySelector<HTMLElement>(".chapter-focus-anchor");
+    let trackCenters: number[] = [];
+    let focusCenterX = 0;
+
+    const measureChapters = () => {
+      if (!chapterTrack || !focusAnchor || !chapterShots.length) return;
+      gsap.set(chapterTrack, { x: 0 });
+      const focusRect = focusAnchor.getBoundingClientRect();
+      focusCenterX = focusRect.left + focusRect.width / 2;
+      trackCenters = chapterShots.map((shot) => {
+        const r = shot.getBoundingClientRect();
+        return r.left + r.width / 2;
+      });
+    };
 
     if (hero && heroPhoto && heroWord && heroCopy && navLogo && story && chapters) {
       if (staticStory) {
@@ -220,7 +260,6 @@ export function Landing() {
         chapters.classList.add("is-static");
         setCurtain(heroPhoto, 1);
         heroCopy.style.opacity = "1";
-        chapterEls.forEach((el) => setCurtain(el, 1));
         navRef.current?.classList.remove("is-away");
         navRef.current?.classList.add("is-shown");
         heroDocked = true;
@@ -232,19 +271,17 @@ export function Landing() {
         measureHero();
         applyHero(0);
         gsap.set(hero, { autoAlpha: 1 });
-        chapterEls.forEach((el) => {
-          setCurtain(el, 0);
-          gsap.set(el, { autoAlpha: 0 });
-          const inner = el.querySelector<HTMLElement>(".chapter-inner");
-          if (inner) gsap.set(inner, { opacity: 0, y: 24 });
-        });
+        gsap.set(chapters, { autoAlpha: 0 });
+        if (chapterTrack) gsap.set(chapterTrack, { x: "15vw" });
+        measureChapters();
 
         const HERO_UNITS = 1.45;
         const HERO_HOLD = 0.4;
         const FIRST_RISE = 1.05;
         const RISE = 0.9;
         const HOLD = 0.5;
-        const ranges = chapterEls.map((_, i) => {
+        const scentCount = SCENTS.length;
+        const ranges = Array.from({ length: scentCount }, (_, i) => {
           const rise = i === 0 ? FIRST_RISE : RISE;
           const start =
             HERO_UNITS +
@@ -267,32 +304,57 @@ export function Landing() {
           applyHero(gsap.utils.clamp(0, 1, u / HERO_UNITS));
           gsap.set(hero, { autoAlpha: u < ranges[0].end ? 1 : 0 });
 
-          chapterEls.forEach((el, i) => {
-            const range = ranges[i];
-            const hideAt = i === chapterEls.length - 1 ? STORY_UNITS + 0.001 : ranges[i + 1].end;
-            const on = u >= range.start && u < hideAt;
-            gsap.set(el, { autoAlpha: on ? 1 : 0 });
-            const curtain =
-              u <= range.start ? 0 : u >= range.end ? 1 : (u - range.start) / range.rise;
-            setCurtain(el, on ? curtain : u >= range.end ? 1 : 0);
-            const inner = el.querySelector<HTMLElement>(".chapter-inner");
-            if (!inner) return;
-            if (!on) {
-              gsap.set(inner, { opacity: 0, y: 24 });
-              return;
-            }
-            if (u < range.end) {
-              const reveal = gsap.utils.clamp(0, 1, (curtain - 0.5) / 0.32);
-              gsap.set(inner, { opacity: reveal, y: (1 - reveal) * 24 });
-              const prevInner = chapterEls[i - 1]?.querySelector<HTMLElement>(".chapter-inner");
-              if (prevInner) {
-                const fade = gsap.utils.clamp(0, 1, curtain / 0.15);
-                gsap.set(prevInner, { opacity: 1 - fade, y: 0 });
-              }
-            } else {
-              gsap.set(inner, { opacity: 1, y: 0 });
-            }
+          const chaptersOn = u >= ranges[0].start;
+          gsap.set(chapters, { autoAlpha: chaptersOn ? 1 : 0 });
+          if (!chaptersOn || !chapterTrack || !trackCenters.length) return;
+
+          const focus = focusIndexAt(u, ranges, STORY_UNITS);
+          const base = Math.floor(focus);
+          const frac = focus - base;
+          const i0 = Math.max(0, Math.min(scentCount - 1, base));
+          const i1 = Math.min(scentCount - 1, base + 1);
+          let trackX: number;
+          if (focus < 0) {
+            const entryT = gsap.utils.clamp(0, 1, (u - ranges[0].start) / ranges[0].rise);
+            const arrivalX = focusCenterX - trackCenters[0];
+            const offX = arrivalX + window.innerWidth * 0.22;
+            trackX = gsap.utils.interpolate(offX, arrivalX, entryT);
+          } else if (base >= scentCount - 1) {
+            trackX = focusCenterX - trackCenters[scentCount - 1];
+          } else {
+            const x0 = focusCenterX - trackCenters[i0];
+            const x1 = focusCenterX - trackCenters[i1];
+            trackX = gsap.utils.interpolate(x0, x1, frac);
+          }
+          gsap.set(chapterTrack, { x: trackX });
+
+          chapterShots.forEach((shot, i) => {
+            const dist = Math.abs(i - focus);
+            const t = gsap.utils.clamp(0, 1, dist);
+            gsap.set(shot, {
+              scale: gsap.utils.interpolate(1, 0.84, t),
+              opacity: gsap.utils.interpolate(1, 0.45, t),
+              filter: `blur(${gsap.utils.interpolate(0, 6, t)}px)`,
+            });
           });
+
+          chapterTexts.forEach((panel, i) => {
+            const dist = Math.abs(i - focus);
+            const show = gsap.utils.clamp(0, 1, 1 - dist);
+            gsap.set(panel, {
+              opacity: show,
+              y: (1 - show) * 20,
+              pointerEvents: show > 0.5 ? "auto" : "none",
+            });
+          });
+
+          if (chapterGlow) {
+            const glowHex =
+              focus < 0
+                ? SCENTS[0].hex
+                : mixHex(SCENTS[i0].hex, SCENTS[i1].hex, base >= scentCount - 1 ? 0 : frac);
+            chapterGlow.style.background = `radial-gradient(50vmax 50vmax at 72% 50%, ${glowHex}2e, transparent 70%)`;
+          }
         };
 
         const driver = { p: 0 };
@@ -308,6 +370,7 @@ export function Landing() {
             invalidateOnRefresh: true,
             onRefresh: () => {
               measureHero();
+              measureChapters();
               paintStory(tl.progress());
             },
           },
@@ -529,20 +592,23 @@ export function Landing() {
           id="scents"
           ref={chaptersRef}
           className="chapters"
+          data-colour={CHAPTER_INK}
           aria-label="Scent chapters"
         >
-          <div className="chapters-stage">
-            {SCENTS.map((scent) => (
-              <article
-                key={scent.id}
-                className="chapter"
-                data-story-layer="chapter"
-                data-colour={scent.hex}
-                style={{ background: scent.hex, color: scent.ink }}
-              >
-                <div className="chapter-inner">
-                  <div className="chapter-main">
+          <div className="chapters-stage" data-story-layer="chapter">
+            <div className="chapter-glow" aria-hidden="true" />
+            <div className="chapter-focus-anchor" aria-hidden="true" />
+            <div className="chapter-text-col">
+              {SCENTS.map((scent) => {
+                const accent = accentOnInk(scent.hex, scent.id);
+                return (
+                  <article
+                    key={scent.id}
+                    className="chapter-text-panel"
+                    style={{ "--chapter-accent": accent } as CSSProperties}
+                  >
                     <h2 className="chapter-name">{scent.name}</h2>
+                    <div className="chapter-rule" aria-hidden="true" />
                     <div className="chapter-copy">
                       <p className="chapter-lines">
                         {scent.lineA}
@@ -555,22 +621,68 @@ export function Landing() {
                         <p>Base — {scent.base}</p>
                       </div>
                     </div>
-                  </div>
-                  <div className="chapter-bottle">
+                  </article>
+                );
+              })}
+            </div>
+            <div className="chapter-visual">
+              <div className="chapter-track">
+                {SCENTS.map((scent) => (
+                  <div key={scent.id} className="chapter-bottle-shot">
                     <Image
                       src={scent.image}
                       alt={`${scent.name} eau de parfum`}
                       width={2000}
                       height={2500}
                       quality={90}
-                      sizes="(min-width: 2200px) 34vw, (max-width: 820px) 70vw, 32vw"
+                      sizes="(min-width: 821px) 30vw, 100vw"
                       placeholder="blur"
                       blurDataURL={scent.blur}
                     />
                   </div>
-                </div>
-              </article>
-            ))}
+                ))}
+              </div>
+            </div>
+          </div>
+          <div className="chapter-stack">
+            {SCENTS.map((scent) => {
+              const accent = accentOnInk(scent.hex, scent.id);
+              return (
+                <article
+                  key={scent.id}
+                  className="chapter-stack-item"
+                  data-colour={CHAPTER_INK}
+                  style={{ "--chapter-accent": accent } as CSSProperties}
+                >
+                  <div className="chapter-stack-photo">
+                    <Image
+                      src={scent.image}
+                      alt={`${scent.name} eau de parfum`}
+                      width={2000}
+                      height={2500}
+                      quality={90}
+                      sizes="100vw"
+                      placeholder="blur"
+                      blurDataURL={scent.blur}
+                    />
+                  </div>
+                  <div className="chapter-stack-text">
+                    <h2 className="chapter-name">{scent.name}</h2>
+                    <div className="chapter-rule" aria-hidden="true" />
+                    <p className="chapter-lines">
+                      {scent.lineA}
+                      <br />
+                      {scent.lineB}
+                    </p>
+                    <div className="chapter-notes">
+                      <p>Top — {scent.top}</p>
+                      <p>Heart — {scent.heart}</p>
+                      <p>Base — {scent.base}</p>
+                    </div>
+                  </div>
+                </article>
+              );
+            })}
           </div>
         </section>
         </div>

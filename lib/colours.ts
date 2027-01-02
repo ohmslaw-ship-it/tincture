@@ -153,6 +153,12 @@ export function inkFor(hex: string): string {
   return relativeLuminance(hex) > 0.42 ? "#1A1410" : "#F3F1EC";
 }
 
+/** Accent on ink backgrounds: lightened for legibility on black. */
+export function accentOnInk(hex: string, scentId: string): string {
+  const mix = scentId === "violet-ink" || scentId === "oxblood" ? 0.45 : 0.2;
+  return mixHex(hex, "#FFFFFF", mix);
+}
+
 export function blendName(a: Scent, b: Scent, t: number): string {
   if (t < 0.12) return a.name;
   if (t > 0.88) return b.name;

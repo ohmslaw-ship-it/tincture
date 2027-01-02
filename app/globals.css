@@ -318,7 +318,6 @@ canvas {
 }
 
 .hero-photo,
-.chapter,
 .how-stage {
   --p: 0;
   -webkit-mask-image: linear-gradient(
@@ -437,12 +436,12 @@ canvas {
   opacity: 0;
 }
 
-/* Chapters */
+/* Chapters — walk the table */
 .chapters {
   position: relative;
   background: var(--ink);
+  color: var(--paper);
 }
-
 
 .chapters-stage {
   position: relative;
@@ -450,46 +449,84 @@ canvas {
   overflow: hidden;
 }
 
-.chapter {
+.chapter-glow {
   position: absolute;
   inset: 0;
+  z-index: 0;
+  pointer-events: none;
 }
 
-.chapter-inner {
+.chapter-focus-anchor {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 69%;
+  width: 1px;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.chapter-text-col {
+  position: absolute;
+  z-index: 2;
+  left: var(--pad);
+  top: 50%;
+  width: min(30vw, 26rem);
+  translate: 0 -50%;
+  pointer-events: none;
+}
+
+.chapter-text-panel {
+  position: absolute;
+  inset: 0;
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter);
-  align-items: center;
+  gap: 1.25rem;
+  align-content: center;
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+.chapter-visual {
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  right: 0;
+  width: 62%;
   height: 100%;
-  padding: 6.5rem var(--pad) 3.4rem;
-}
-
-.chapter-bottle {
-  position: relative;
-  width: min(100%, 22rem);
-  aspect-ratio: 4 / 5;
-  grid-column: 8 / 13;
-  justify-self: end;
+  display: flex;
+  align-items: center;
   overflow: hidden;
-  transform-origin: 50% 80%;
+  pointer-events: none;
 }
 
-.chapter-bottle img,
+.chapter-track {
+  display: flex;
+  align-items: center;
+  gap: 4vw;
+  padding-right: 38vw;
+  will-change: transform;
+}
+
+.chapter-bottle-shot {
+  flex: 0 0 auto;
+  height: 76svh;
+  aspect-ratio: 4 / 5;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity, filter;
+}
+
+.chapter-bottle-shot img,
 .how-stage img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
 }
 
-.chapter-bottle img {
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, #000 24%, #000 80%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0%, #000 24%, #000 80%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%);
-  mask-composite: intersect;
+.chapter-rule {
+  width: 64px;
+  height: 1px;
+  background: var(--chapter-accent, var(--paper));
 }
 
 .chapter-notes,
@@ -506,29 +543,19 @@ canvas {
   margin: 0;
 }
 
-.chapter:first-child {
-  --p: 0;
-}
-
-.chapter-main {
-  grid-column: 1 / 8;
-}
-
 .chapter-name {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(2.5rem, 4.4vw, 6.4rem);
-  line-height: 0.98;
+  font-size: clamp(3.2rem, 5.6vw, 7.5rem);
+  line-height: 0.96;
   letter-spacing: -0.036em;
   max-width: none;
   white-space: nowrap;
 }
 
 .chapter-copy {
-  grid-column: 1 / 7;
   display: grid;
   gap: 1.1rem;
-  margin-top: 1.6rem;
 }
 
 .chapter-lines {
@@ -540,22 +567,39 @@ canvas {
   max-width: 28ch;
 }
 
-.chapter-hex {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.12em;
-  font-size: var(--text-sm);
+.chapter-stack {
+  display: none;
+}
+
+.chapter-stack-item {
+  display: grid;
+  gap: 1.5rem;
+  padding: clamp(3rem, 8vh, 4.5rem) var(--pad);
+}
+
+.chapter-stack-photo {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+}
+
+.chapter-stack-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.chapter-stack-text {
+  display: grid;
+  gap: 1.1rem;
 }
 
 .chapters.is-static .chapters-stage {
-  height: auto;
+  display: none;
 }
 
-.chapters.is-static .chapter {
-  position: relative;
-  min-height: 100svh;
-  -webkit-mask-image: none;
-  mask-image: none;
+.chapters.is-static .chapter-stack {
+  display: block;
 }
 
 /* Collection */
@@ -1156,10 +1200,6 @@ canvas {
     max-width: 42%;
   }
 
-  .chapter {
-    padding-bottom: 4.6rem;
-  }
-
   .collection,
   .shop,
   .how,
@@ -1167,9 +1207,6 @@ canvas {
     padding-top: clamp(6.5rem, 11vh, 8rem);
   }
 
-  .chapter-bottle {
-    width: min(100%, 34rem);
-  }
 }
 
 @media (max-width: 820px) {
@@ -1194,7 +1231,6 @@ canvas {
     pointer-events: auto;
   }
 
-  .chapter-copy,
   .palette-head,
   .shop-head {
     flex-direction: column;
@@ -1219,18 +1255,8 @@ canvas {
     width: min(88vw, 24rem);
   }
 
-  .chapter-inner {
-    grid-template-columns: 1fr;
-    align-content: center;
-  }
-
   .chapter-name {
     white-space: normal;
-  }
-
-  .chapter-bottle {
-    width: min(52vw, 14rem);
-    justify-self: start;
   }
 
   .collection-grid {
@@ -1280,10 +1306,7 @@ canvas {
   }
 
   .how-stage,
-  .how-label,
-  .chapter-main,
-  .chapter-copy,
-  .chapter-bottle {
+  .how-label {
     grid-column: 1 / -1;
   }
 
@@ -1307,8 +1330,6 @@ canvas {
     display: none !important;
   }
 
-  .chapter,
-  .chapter-bottle,
   .how-stage,
   .hero-photo {
     -webkit-mask-image: none;
@@ -1333,5 +1354,12 @@ canvas {
 }
 
 .story .chapters,
-.story .chapters-stage { background: transparent; pointer-events: none; }
-.story .chapter { pointer-events: auto; }
+.story .chapters-stage {
+  background: var(--ink);
+  pointer-events: none;
+}
+
+.story .chapter-text-panel,
+.story .chapter-stack-item {
+  pointer-events: auto;
+}
