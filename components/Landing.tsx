@@ -470,7 +470,7 @@ export function Landing() {
 
         </div>
 
-        <PanelsMask ready={ready} reduced={reduced || touch} />
+        <PanelsMask ready={ready} reduced={reduced} />
 
         <Collection />
 
