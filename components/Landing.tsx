@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { HeroPhoto } from "@/components/HeroPhoto";
 import gsap from "gsap";
@@ -14,7 +14,7 @@ import { Blend } from "@/components/Blend";
 import { Shop } from "@/components/Shop";
 import { Discovery } from "@/components/Discovery";
 import { Finale } from "@/components/Finale";
-import { SCENTS, inkFor } from "@/lib/colours";
+import { CHAPTER_INK, SCENTS, inkFor, scentAccent } from "@/lib/colours";
 import { isCoarsePointer, isNarrow, prefersReducedMotion, setCurtain } from "@/lib/motion";
 
 gsap.registerPlugin(ScrollTrigger, SplitText);
@@ -220,7 +220,11 @@ export function Landing() {
         chapters.classList.add("is-static");
         setCurtain(heroPhoto, 1);
         heroCopy.style.opacity = "1";
-        chapterEls.forEach((el) => setCurtain(el, 1));
+        chapterEls.forEach((el) => {
+          gsap.set(el.querySelector(".chapter-photo"), { clipPath: "inset(0)" });
+          const inner = el.querySelector<HTMLElement>(".chapter-inner");
+          if (inner) gsap.set(inner, { opacity: 1, y: 0 });
+        });
         navRef.current?.classList.remove("is-away");
         navRef.current?.classList.add("is-shown");
         heroDocked = true;
@@ -233,8 +237,10 @@ export function Landing() {
         applyHero(0);
         gsap.set(hero, { autoAlpha: 1 });
         chapterEls.forEach((el) => {
-          setCurtain(el, 0);
           gsap.set(el, { autoAlpha: 0 });
+          gsap.set(el.querySelector(".chapter-photo"), {
+            clipPath: "inset(100% 0 0 0)",
+          });
           const inner = el.querySelector<HTMLElement>(".chapter-inner");
           if (inner) gsap.set(inner, { opacity: 0, y: 24 });
         });
@@ -274,7 +280,13 @@ export function Landing() {
             gsap.set(el, { autoAlpha: on ? 1 : 0 });
             const curtain =
               u <= range.start ? 0 : u >= range.end ? 1 : (u - range.start) / range.rise;
-            setCurtain(el, on ? curtain : u >= range.end ? 1 : 0);
+            const photo = el.querySelector<HTMLElement>(".chapter-photo");
+            if (photo) {
+              const revealed = on && u >= range.end;
+              const rising = on && u < range.end;
+              const insetTop = rising ? (1 - curtain) * 100 : revealed ? 0 : 100;
+              gsap.set(photo, { clipPath: `inset(${insetTop}% 0 0 0)` });
+            }
             const inner = el.querySelector<HTMLElement>(".chapter-inner");
             if (!inner) return;
             if (!on) {
@@ -282,12 +294,15 @@ export function Landing() {
               return;
             }
             if (u < range.end) {
-              const reveal = gsap.utils.clamp(0, 1, (curtain - 0.5) / 0.32);
+              const reveal = gsap.utils.clamp(0, 1, (curtain - 0.5) / 0.5);
               gsap.set(inner, { opacity: reveal, y: (1 - reveal) * 24 });
               const prevInner = chapterEls[i - 1]?.querySelector<HTMLElement>(".chapter-inner");
               if (prevInner) {
-                const fade = gsap.utils.clamp(0, 1, curtain / 0.15);
-                gsap.set(prevInner, { opacity: 1 - fade, y: 0 });
+                const fade = gsap.utils.clamp(0, 1, (curtain - 0.5) / 0.5);
+                gsap.set(prevInner, {
+                  opacity: 1 - fade,
+                  y: fade * -12,
+                });
               }
             } else {
               gsap.set(inner, { opacity: 1, y: 0 });
@@ -532,18 +547,38 @@ export function Landing() {
           aria-label="Scent chapters"
         >
           <div className="chapters-stage">
-            {SCENTS.map((scent) => (
-              <article
-                key={scent.id}
-                className="chapter"
-                data-story-layer="chapter"
-                data-colour={scent.hex}
-                style={{ background: scent.hex, color: scent.ink }}
-              >
-                <div className="chapter-inner">
-                  <div className="chapter-main">
-                    <h2 className="chapter-name">{scent.name}</h2>
-                    <div className="chapter-copy">
+            {SCENTS.map((scent) => {
+              const accent = scentAccent(scent.hex, scent.id);
+              return (
+                <article
+                  key={scent.id}
+                  className="chapter"
+                  data-story-layer="chapter"
+                  data-colour={CHAPTER_INK}
+                  style={
+                    {
+                      "--chapter-accent": accent,
+                      "--chapter-glow": scent.hex,
+                    } as CSSProperties
+                  }
+                >
+                  <div className="chapter-photo">
+                    <Image
+                      src={scent.image}
+                      alt={`${scent.name} eau de parfum`}
+                      width={2000}
+                      height={2500}
+                      quality={90}
+                      sizes="(min-width: 821px) 50vw, 100vw"
+                      placeholder="blur"
+                      blurDataURL={scent.blur}
+                    />
+                  </div>
+                  <div className="chapter-aside">
+                    <div className="chapter-glow" aria-hidden="true" />
+                    <div className="chapter-inner">
+                      <h2 className="chapter-name">{scent.name}</h2>
+                      <div className="chapter-rule" aria-hidden="true" />
                       <p className="chapter-lines">
                         {scent.lineA}
                         <br />
@@ -556,21 +591,9 @@ export function Landing() {
                       </div>
                     </div>
                   </div>
-                  <div className="chapter-bottle">
-                    <Image
-                      src={scent.image}
-                      alt={`${scent.name} eau de parfum`}
-                      width={2000}
-                      height={2500}
-                      quality={90}
-                      sizes="(min-width: 2200px) 34vw, (max-width: 820px) 70vw, 32vw"
-                      placeholder="blur"
-                      blurDataURL={scent.blur}
-                    />
-                  </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         </section>
         </div>

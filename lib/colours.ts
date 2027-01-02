@@ -153,6 +153,14 @@ export function inkFor(hex: string): string {
   return relativeLuminance(hex) > 0.42 ? "#1A1410" : "#F3F1EC";
 }
 
+/** Lightened accent for name and rule on near-black chapter panels. */
+export function scentAccent(hex: string, scentId: string): string {
+  const whiteMix = scentId === "violet-ink" || scentId === "oxblood" ? 0.45 : 0.2;
+  return mixHex(hex, "#FFFFFF", whiteMix);
+}
+
+export const CHAPTER_INK = "#0C0C0C";
+
 export function blendName(a: Scent, b: Scent, t: number): string {
   if (t < 0.12) return a.name;
   if (t > 0.88) return b.name;

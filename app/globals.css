@@ -318,7 +318,6 @@ canvas {
 }
 
 .hero-photo,
-.chapter,
 .how-stage {
   --p: 0;
   -webkit-mask-image: linear-gradient(
@@ -448,48 +447,69 @@ canvas {
   position: relative;
   height: 100svh;
   overflow: hidden;
+  background: var(--ink);
 }
 
 .chapter {
   position: absolute;
   inset: 0;
-}
-
-.chapter-inner {
   display: grid;
-  grid-template-columns: repeat(12, minmax(0, 1fr));
-  column-gap: var(--gutter);
-  align-items: center;
-  height: 100%;
-  padding: 6.5rem var(--pad) 3.4rem;
+  grid-template-columns: 1fr 1fr;
+  color: #ede8e0;
+  background: transparent;
 }
 
-.chapter-bottle {
+.chapter-photo {
   position: relative;
-  width: min(100%, 22rem);
-  aspect-ratio: 4 / 5;
-  grid-column: 8 / 13;
-  justify-self: end;
+  width: 100%;
+  height: 100%;
   overflow: hidden;
-  transform-origin: 50% 80%;
+  z-index: 1;
+  will-change: clip-path;
 }
 
-.chapter-bottle img,
+.chapter-photo img,
 .how-stage img {
   width: 100%;
   height: 100%;
   object-fit: cover;
 }
 
-.chapter-bottle img {
-  -webkit-mask-image:
-    linear-gradient(to right, transparent 0%, #000 24%, #000 80%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%);
-  -webkit-mask-composite: source-in;
-  mask-image:
-    linear-gradient(to right, transparent 0%, #000 24%, #000 80%, transparent 100%),
-    linear-gradient(to bottom, transparent 0%, #000 18%, #000 86%, transparent 100%);
-  mask-composite: intersect;
+.chapter-photo img {
+  object-position: center 62%;
+}
+
+.chapter-aside {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: 100%;
+  z-index: 2;
+}
+
+.chapter-glow {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    60vmax 60vmax at 30% 50%,
+    color-mix(in srgb, var(--chapter-glow) 18%, transparent),
+    transparent 70%
+  );
+  pointer-events: none;
+}
+
+.chapter-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: 6.5rem 6vw 3.4rem 8vw;
+}
+
+.chapter-rule {
+  width: 64px;
+  height: 1px;
+  margin: 28px 0;
+  background: var(--chapter-accent);
 }
 
 .chapter-notes,
@@ -506,29 +526,14 @@ canvas {
   margin: 0;
 }
 
-.chapter:first-child {
-  --p: 0;
-}
-
-.chapter-main {
-  grid-column: 1 / 8;
-}
-
 .chapter-name {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(2.5rem, 4.4vw, 6.4rem);
-  line-height: 0.98;
+  font-size: clamp(3.5rem, 6.2vw, 8rem);
+  line-height: 0.95;
   letter-spacing: -0.036em;
+  color: var(--chapter-accent);
   max-width: none;
-  white-space: nowrap;
-}
-
-.chapter-copy {
-  grid-column: 1 / 7;
-  display: grid;
-  gap: 1.1rem;
-  margin-top: 1.6rem;
 }
 
 .chapter-lines {
@@ -537,14 +542,7 @@ canvas {
   font-style: italic;
   font-size: var(--text-lg);
   line-height: 1.15;
-  max-width: 28ch;
-}
-
-.chapter-hex {
-  margin: 0;
-  font-variant-numeric: tabular-nums;
-  letter-spacing: 0.12em;
-  font-size: var(--text-sm);
+  max-width: 32ch;
 }
 
 .chapters.is-static .chapters-stage {
@@ -553,9 +551,26 @@ canvas {
 
 .chapters.is-static .chapter {
   position: relative;
-  min-height: 100svh;
-  -webkit-mask-image: none;
-  mask-image: none;
+  display: flex;
+  flex-direction: column;
+  grid-template-columns: unset;
+  min-height: 0;
+}
+
+.chapters.is-static .chapter-photo {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  clip-path: none !important;
+}
+
+.chapters.is-static .chapter-aside {
+  min-height: 0;
+  width: 100%;
+}
+
+.chapters.is-static .chapter-inner {
+  padding: clamp(2.5rem, 6vw, 3.5rem) var(--pad);
 }
 
 /* Collection */
@@ -1156,19 +1171,11 @@ canvas {
     max-width: 42%;
   }
 
-  .chapter {
-    padding-bottom: 4.6rem;
-  }
-
   .collection,
   .shop,
   .how,
   .blend {
     padding-top: clamp(6.5rem, 11vh, 8rem);
-  }
-
-  .chapter-bottle {
-    width: min(100%, 34rem);
   }
 }
 
@@ -1194,7 +1201,6 @@ canvas {
     pointer-events: auto;
   }
 
-  .chapter-copy,
   .palette-head,
   .shop-head {
     flex-direction: column;
@@ -1219,18 +1225,8 @@ canvas {
     width: min(88vw, 24rem);
   }
 
-  .chapter-inner {
-    grid-template-columns: 1fr;
-    align-content: center;
-  }
-
   .chapter-name {
     white-space: normal;
-  }
-
-  .chapter-bottle {
-    width: min(52vw, 14rem);
-    justify-self: start;
   }
 
   .collection-grid {
@@ -1280,10 +1276,7 @@ canvas {
   }
 
   .how-stage,
-  .how-label,
-  .chapter-main,
-  .chapter-copy,
-  .chapter-bottle {
+  .how-label {
     grid-column: 1 / -1;
   }
 
@@ -1307,10 +1300,10 @@ canvas {
     display: none !important;
   }
 
-  .chapter,
-  .chapter-bottle,
+  .chapter-photo,
   .how-stage,
   .hero-photo {
+    clip-path: none !important;
     -webkit-mask-image: none;
     mask-image: none;
   }
